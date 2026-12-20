@@ -118,19 +118,6 @@ export function OfficeDoodle({ className = '' }: { className?: string }) {
         <path d="M780 294 C788 293 788 302 781 302" strokeWidth="1.8" />
       </g>
 
-      {/* the little note with an arrow, like a scribble in the margin */}
-      <g className="doodle-note">
-        <text x="612" y="140">where the team</text>
-        <text x="612" y="162">meets and talks</text>
-        <path
-          d="M640 172 C628 196 600 214 560 226"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.8"
-          strokeLinecap="round"
-        />
-        <path d="M570 216 L558 227 L573 232" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-      </g>
     </svg>
   );
 }

@@ -1,39 +1,23 @@
 import { Link, Outlet } from 'react-router-dom';
 
 import { useAuth } from '../lib/auth';
-import { PillTabs } from './PillTabs';
-
-const LAB_TABS = [
-  { to: '/forms', label: 'Forms' },
-  { to: '/placeholder', label: 'Placeholder' },
-];
 
 const YEAR = new Date().getFullYear();
 
-/** Header (studio name, tabs, account) and footer around every page. */
+/** Header (studio name, log out) and footer around every page. */
 export function Layout() {
-  const { session, name, logOut } = useAuth();
+  const { session, logOut } = useAuth();
   return (
     <div className="page">
-      <header className={session ? 'top' : 'top no-tabs'}>
+      <header className="top">
         <Link to="/" className="wordmark" aria-label="musadale studio lab, home">
           musadale studio <span className="lab-tag">lab</span>
         </Link>
-        {session ? <PillTabs tabs={LAB_TABS} /> : null}
-        <div className="account">
-          {session ? (
-            <>
-              <span className="who">{name ?? 'You'}</span>
-              <button className="btn btn-text" onClick={logOut}>
-                Log out
-              </button>
-            </>
-          ) : (
-            <Link className="btn btn-text" to="/login">
-              Log in
-            </Link>
-          )}
-        </div>
+        {session ? (
+          <button className="btn btn-outline btn-sm" onClick={logOut}>
+            Log out
+          </button>
+        ) : null}
       </header>
       <main>
         <Outlet />

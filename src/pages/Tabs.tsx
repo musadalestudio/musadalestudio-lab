@@ -2,24 +2,24 @@
 
 export function Forms() {
   return (
-    <section className="tab-page">
+    <div className="tab-page">
       <div className="card empty">
         <h1>Forms</h1>
         <p className="lead">The creator survey will live here. We’re building it next.</p>
         <Sheet />
       </div>
-    </section>
+    </div>
   );
 }
 
 export function Placeholder() {
   return (
-    <section className="tab-page">
+    <div className="tab-page">
       <div className="card empty">
         <h1>Placeholder</h1>
         <p className="lead">Saving this spot for whatever the lab needs next.</p>
       </div>
-    </section>
+    </div>
   );
 }
 

@@ -2,61 +2,28 @@ import { useState, type FormEvent } from 'react';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 
 import { Button } from '../components/Button';
+import { PillTabs } from '../components/PillTabs';
 import { TextField } from '../components/TextField';
 import { useAuth } from '../lib/auth';
 
+type Mode = 'login' | 'signup';
+
+const MODES: { value: Mode; label: string }[] = [
+  { value: 'login', label: 'Log in' },
+  { value: 'signup', label: 'New account' },
+];
+
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-export function Login() {
-  const { session, logIn } = useAuth();
+/**
+ * One card for both log in and new account, with a tab switch at the top,
+ * like the counter in the app. /login and /signup open the matching tab.
+ */
+export function AuthCard({ initial }: { initial: Mode }) {
+  const { session, logIn, signUp } = useAuth();
   const navigate = useNavigate();
   const from = (useLocation().state as { from?: string } | null)?.from ?? '/';
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [error, setError] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
-
-  if (session) return <Navigate to={from} replace />;
-
-  async function submit(e: FormEvent) {
-    e.preventDefault();
-    if (!EMAIL.test(email.trim())) return setError('That email looks a little off. Mind checking it?');
-    if (!password) return setError('Pop your password in too.');
-    setBusy(true);
-    setError(null);
-    const res = await logIn(email, password);
-    setBusy(false);
-    if (res.error) setError(res.error);
-    else navigate(from, { replace: true });
-  }
-
-  return (
-    <section className="auth">
-      <form className="card" onSubmit={submit} noValidate>
-        <h1>Welcome back</h1>
-        <p className="lead">Log in to get into the lab.</p>
-        <TextField label="Email" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />
-        <TextField
-          label="Password"
-          secret
-          autoComplete="current-password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-        />
-        {error ? <p className="error" role="alert">{error}</p> : null}
-        <Button type="submit" loading={busy}>
-          Log in
-        </Button>
-        <p className="switch">
-          New here? <Link to="/signup">Make an account</Link>
-        </p>
-      </form>
-    </section>
-  );
-}
-
-export function Signup() {
-  const { session, signUp } = useAuth();
+  const [mode, setMode] = useState<Mode>(initial);
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -64,19 +31,33 @@ export function Signup() {
   const [busy, setBusy] = useState(false);
   const [sentTo, setSentTo] = useState<string | null>(null);
 
-  if (session) return <Navigate to="/" replace />;
+  if (session) return <Navigate to={from} replace />;
+
+  function switchTo(next: Mode) {
+    setMode(next);
+    setError(null);
+    navigate(next === 'login' ? '/login' : '/signup', { replace: true, state: { from } });
+  }
 
   async function submit(e: FormEvent) {
     e.preventDefault();
-    if (!name.trim()) return setError('What should we call you?');
+    if (mode === 'signup' && !name.trim()) return setError('What should we call you?');
     if (!EMAIL.test(email.trim())) return setError('That email looks a little off. Mind checking it?');
-    if (password.length < 8) return setError('Your password needs at least 8 characters.');
+    if (mode === 'login' && !password) return setError('Pop your password in too.');
+    if (mode === 'signup' && password.length < 8) return setError('Your password needs at least 8 characters.');
     setBusy(true);
     setError(null);
-    const res = await signUp(name, email, password);
-    setBusy(false);
-    if (res.error) setError(res.error);
-    else if (res.needsConfirm) setSentTo(email.trim());
+    if (mode === 'login') {
+      const res = await logIn(email, password);
+      setBusy(false);
+      if (res.error) setError(res.error);
+      else navigate(from, { replace: true });
+    } else {
+      const res = await signUp(name, email, password);
+      setBusy(false);
+      if (res.error) setError(res.error);
+      else if (res.needsConfirm) setSentTo(email.trim());
+    }
   }
 
   if (sentTo) {
@@ -87,35 +68,50 @@ export function Signup() {
           <p className="lead">
             We sent a link to <strong>{sentTo}</strong>. Tap it to confirm your email, then come back and log in.
           </p>
-          <Link to="/login" className="btn btn-outline">
+          <Button
+            variant="outline"
+            onClick={() => {
+              setSentTo(null);
+              switchTo('login');
+            }}>
             Back to log in
-          </Link>
+          </Button>
         </div>
       </section>
     );
   }
 
+  const login = mode === 'login';
   return (
     <section className="auth">
       <form className="card" onSubmit={submit} noValidate>
-        <h1>New account</h1>
-        <p className="lead">Make an account to get into the lab.</p>
-        <TextField label="Name" autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} maxLength={80} />
+        <PillTabs label="Log in or make an account" tabs={MODES} value={mode} onChange={switchTo} className="full" />
+        <div className="card-head">
+          <h1>{login ? 'Welcome back' : 'New account'}</h1>
+          <p className="lead">{login ? 'Log in to get into the lab.' : 'Make an account to get into the lab.'}</p>
+        </div>
+        {!login ? (
+          <TextField label="Name" autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} maxLength={80} />
+        ) : null}
         <TextField label="Email" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />
         <TextField
           label="Password"
           secret
-          autoComplete="new-password"
-          hint="At least 8 characters."
+          autoComplete={login ? 'current-password' : 'new-password'}
+          hint={login ? undefined : 'At least 8 characters.'}
           value={password}
           onChange={(e) => setPassword(e.target.value)}
         />
-        {error ? <p className="error" role="alert">{error}</p> : null}
+        {error ? (
+          <p className="error" role="alert">
+            {error}
+          </p>
+        ) : null}
         <Button type="submit" loading={busy}>
-          Make my account
+          {login ? 'Log in' : 'Make my account'}
         </Button>
         <p className="switch">
-          Already have one? <Link to="/login">Log in</Link>
+          <Link to="/">Back to the lab</Link>
         </p>
       </form>
     </section>

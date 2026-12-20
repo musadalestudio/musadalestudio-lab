@@ -1,19 +1,34 @@
-import { NavLink } from 'react-router-dom';
+type Tab<T extends string> = { value: T; label: string };
 
-type Tab = { to: string; label: string };
+type Props<T extends string> = {
+  tabs: Tab<T>[];
+  value: T;
+  onChange: (value: T) => void;
+  label: string;
+  className?: string;
+};
 
 /**
- * The app's two-way pill switch, as links. The chosen tab gets a white knob
- * with a thin ink outline. Add a tab here when the lab grows.
+ * The app's pill switch, drawn in ink. The chosen tab is a dark grey knob
+ * with white text. Used for the lab tabs and inside the auth card.
  */
-export function PillTabs({ tabs }: { tabs: Tab[] }) {
+export function PillTabs<T extends string>({ tabs, value, onChange, label, className = '' }: Props<T>) {
   return (
-    <nav className="pill-tabs" aria-label="Lab sections">
-      {tabs.map((t) => (
-        <NavLink key={t.to} to={t.to} className={({ isActive }) => `pill-tab${isActive ? ' active' : ''}`}>
-          {t.label}
-        </NavLink>
-      ))}
-    </nav>
+    <div className={`pill-tabs ${className}`} role="tablist" aria-label={label}>
+      {tabs.map((t) => {
+        const active = t.value === value;
+        return (
+          <button
+            key={t.value}
+            type="button"
+            role="tab"
+            aria-selected={active}
+            className={`pill-tab${active ? ' active' : ''}`}
+            onClick={() => onChange(t.value)}>
+            {t.label}
+          </button>
+        );
+      })}
+    </div>
   );
 }
