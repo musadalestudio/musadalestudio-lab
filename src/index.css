@@ -217,8 +217,8 @@ h2 { font-weight: 700; font-size: 22px; letter-spacing: -0.01em; margin: 0; }
 }
 .q-card:not(.active):hover { border-color: var(--ink-faint); cursor: pointer; }
 .q-card.active { border: var(--stroke) solid var(--ink); box-shadow: var(--shadow-x) var(--shadow-y) 0 var(--ink); padding: 21px 23px; }
-.form-head { box-shadow: inset 0 8px 0 var(--ink); padding-top: 30px; }
-.form-head.active { box-shadow: inset 0 8px 0 var(--ink), var(--shadow-x) var(--shadow-y) 0 var(--ink); padding-top: 29px; }
+.form-head { padding-top: 26px; padding-bottom: 26px; }
+.form-head.active { box-shadow: none; padding-top: 25px; padding-bottom: 25px; }
 
 /* forms list (Forms tab) */
 .forms-list { width: 100%; max-width: 760px; display: flex; flex-direction: column; gap: 18px; padding-top: 28px; }
@@ -379,7 +379,6 @@ h2 { font-weight: 700; font-size: 22px; letter-spacing: -0.01em; margin: 0; }
 .fill-head {
   display: flex; flex-direction: column; gap: 10px; padding: 34px 28px 26px;
   background: var(--paper); border: var(--stroke) solid var(--ink); border-radius: var(--radius-md);
-  box-shadow: inset 0 10px 0 var(--ink), var(--shadow-x) var(--shadow-y) 0 var(--ink);
 }
 .fill-head h1, .fill-done h1 { font-size: clamp(26px, 4vw, 34px); }
 .req-note { font-size: 13px; color: var(--ink-faint); margin-top: 4px; }
