@@ -21,6 +21,7 @@
   --shadow-x: 3px;
   --shadow-y: 4px;
   --control: 50px;
+  --header-h: 84px;
 
   font-family: 'Poppins', system-ui, sans-serif;
   color: var(--ink);
@@ -44,7 +45,7 @@ main { flex: 1; display: flex; flex-direction: column; }
   justify-content: space-between;
   align-items: center;
   gap: 16px;
-  min-height: 82px;
+  min-height: var(--header-h);
   padding: 18px clamp(18px, 4vw, 48px);
   border-bottom: var(--stroke-thin) solid var(--line);
 }
@@ -125,6 +126,8 @@ main { flex: 1; display: flex; flex-direction: column; }
   align-items: center; gap: clamp(24px, 4vw, 64px);
   padding: clamp(28px, 5vw, 64px) clamp(18px, 4vw, 48px);
   max-width: 1280px; margin: 0 auto; width: 100%;
+  /* the hero fills the first screen; the lab tabs start below it */
+  min-height: calc(100svh - var(--header-h));
 }
 .office-doodle { width: 100%; height: auto; color: var(--ink); }
 .hero-text { display: flex; flex-direction: column; gap: 16px; }
