@@ -44,7 +44,7 @@ function Summary({ q }: { q: Question }) {
         <span className="q-summary-opts">
           {q.options.map((o, i) => (
             <span key={i} className="q-summary-opt">
-              <span className={`opt-mark ${q.type}`} aria-hidden="true">{q.type === 'dropdown' ? `${i + 1}.` : ''}</span>
+              <span className={`opt-mark t-${q.type}`} aria-hidden="true">{q.type === 'dropdown' ? `${i + 1}.` : ''}</span>
               {o || <span className="muted">Empty option</span>}
             </span>
           ))}
@@ -102,7 +102,7 @@ function Editing({ q, index, count, onChange, onMove, onDuplicate, onDelete }: P
           <ul className="opt-list">
             {q.options.map((o, i) => (
               <li key={i} className="opt-row">
-                <span className={`opt-mark ${q.type}`} aria-hidden="true">{q.type === 'dropdown' ? `${i + 1}.` : ''}</span>
+                <span className={`opt-mark t-${q.type}`} aria-hidden="true">{q.type === 'dropdown' ? `${i + 1}.` : ''}</span>
                 <input
                   aria-label={`Option ${i + 1}`}
                   value={o}
@@ -126,7 +126,7 @@ function Editing({ q, index, count, onChange, onMove, onDuplicate, onDelete }: P
               </li>
             ))}
             <li className="opt-row">
-              <span className={`opt-mark ${q.type}`} aria-hidden="true">{q.type === 'dropdown' ? `${q.options.length + 1}.` : ''}</span>
+              <span className={`opt-mark t-${q.type}`} aria-hidden="true">{q.type === 'dropdown' ? `${q.options.length + 1}.` : ''}</span>
               <button type="button" className="add-option" onClick={() => set({ options: [...q.options, `Option ${q.options.length + 1}`] })}>
                 Add option
               </button>
