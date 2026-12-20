@@ -15,11 +15,11 @@ export function Layout() {
   const { session, name, logOut } = useAuth();
   return (
     <div className="page">
-      <header className="top">
+      <header className={session ? 'top' : 'top no-tabs'}>
         <Link to="/" className="wordmark" aria-label="musadale studio lab, home">
           musadale studio <span className="lab-tag">lab</span>
         </Link>
-        {session ? <PillTabs tabs={LAB_TABS} /> : <span />}
+        {session ? <PillTabs tabs={LAB_TABS} /> : null}
         <div className="account">
           {session ? (
             <>

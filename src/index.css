@@ -47,6 +47,7 @@ main { flex: 1; display: flex; flex-direction: column; }
   padding: 18px clamp(18px, 4vw, 48px);
   border-bottom: var(--stroke-thin) solid var(--line);
 }
+.top.no-tabs { grid-template-columns: 1fr auto; }
 .wordmark { font-weight: 700; font-size: 19px; letter-spacing: -0.02em; text-decoration: none; display: inline-flex; align-items: center; gap: 8px; }
 .lab-tag {
   font-weight: 500; font-size: 12px; padding: 2px 9px;
