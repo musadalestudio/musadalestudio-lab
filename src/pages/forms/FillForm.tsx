@@ -1,7 +1,9 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { Link, useParams } from 'react-router-dom';
 
+import { AutoTextarea } from '../../components/AutoTextarea';
 import { Button } from '../../components/Button';
+import { Select } from '../../components/Select';
 import { getForm, getPublishedForm, submitResponse } from '../../lib/forms';
 import { isBlank, type Answer, type Answers, type LabForm, type Question } from '../../lib/formTypes';
 
@@ -70,7 +72,7 @@ export function FillForm({ preview = false }: { preview?: boolean }) {
     return (
       <div className="fill-page">
         {back}
-        <div className="q-card fill-card">
+        <div className="fill-done">
           <h1>This form isn’t open</h1>
           <p className="lead">It may have been closed or the link might be off. Check with whoever sent it.</p>
         </div>
@@ -83,9 +85,14 @@ export function FillForm({ preview = false }: { preview?: boolean }) {
     return (
       <div className="fill-page">
         {back}
-        <div className="q-card fill-card form-head">
-          <h1>{form.title || 'Untitled form'}</h1>
-          <p className="lead">{preview ? 'That’s how sending works. In preview, nothing was saved.' : 'Thank you! Your response has been recorded.'}</p>
+        <div className="fill-done">
+          <svg className="done-mark" viewBox="0 0 64 64" aria-hidden="true">
+            <circle cx="32" cy="32" r="27" fill="none" stroke="currentColor" strokeWidth="3" />
+            <path d="M20 33l8 8 16-18" fill="none" stroke="currentColor" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+          <p className="eyebrow">{form.title || 'Untitled form'}</p>
+          <h1>{preview ? 'That’s how sending looks' : 'Thank you!'}</h1>
+          <p className="lead">{preview ? 'In preview, nothing was saved.' : 'Your response has been recorded.'}</p>
           <Button
             variant="text"
             onClick={() => {
@@ -104,25 +111,26 @@ export function FillForm({ preview = false }: { preview?: boolean }) {
     <div className="fill-page">
       {back}
       <form className="fill-form" onSubmit={submit} noValidate>
-        <section className="q-card fill-card form-head">
+        <header className="fill-head">
           <h1>{form.title || 'Untitled form'}</h1>
           {form.description ? <p className="lead pre">{form.description}</p> : null}
-          {anyRequired ? <p className="req-note">* Required</p> : null}
-        </section>
-        {form.questions.map((q) => (
-          <section key={q.id} id={`q-${q.id}`} className={`q-card fill-card${errors[q.id] ? ' has-error' : ''}`}>
+          {anyRequired ? <p className="req-note"><span className="req">*</span> means the question needs an answer</p> : null}
+        </header>
+        {form.questions.map((q, i) => (
+          <section key={q.id} id={`q-${q.id}`} className={`fill-q-card${errors[q.id] ? ' has-error' : ''}${isBlank(answers[q.id]) ? '' : ' answered'}`}>
+            <p className="fill-num">Question {i + 1} of {form.questions.length}</p>
             <p className="fill-q">
               {q.title || 'Untitled question'}
               {q.required ? <span className="req" aria-label="required"> *</span> : null}
             </p>
             {q.description ? <p className="hint pre">{q.description}</p> : null}
             <AnswerInput q={q} value={answers[q.id]} onChange={(a) => set(q.id, a)} />
-            {errors[q.id] ? <p className="error">{errors[q.id]}</p> : null}
+            {errors[q.id] ? <p className="error field-error">{errors[q.id]}</p> : null}
           </section>
         ))}
         {fail ? <p className="error" role="alert">{fail}</p> : null}
         <div className="fill-actions">
-          <Button type="submit" loading={sending}>
+          <Button type="submit" loading={sending} className="submit-btn">
             Submit
           </Button>
           <Button type="button" variant="text" onClick={() => { setAnswers({}); setErrors({}); }}>
@@ -142,26 +150,20 @@ function AnswerInput({ q, value, onChange }: { q: Question; value: Answer | unde
     case 'short':
       return <input className="fill-input" aria-label={q.title} placeholder="Your answer" value={text} onChange={(e) => onChange(e.target.value)} />;
     case 'paragraph':
-      return <textarea className="fill-input" aria-label={q.title} placeholder="Your answer" rows={3} value={text} onChange={(e) => onChange(e.target.value)} />;
+      return (
+        <AutoTextarea className="fill-input" aria-label={q.title} placeholder="Your answer" value={text} onChange={(e) => onChange(e.target.value)} />
+      );
     case 'date':
       return <input className="fill-input date" type="date" aria-label={q.title} value={text} onChange={(e) => onChange(e.target.value)} />;
     case 'dropdown':
-      return (
-        <select className="fill-input" aria-label={q.title} value={text} onChange={(e) => onChange(e.target.value)}>
-          <option value="">Choose</option>
-          {q.options.map((o, i) => (
-            <option key={i} value={o}>
-              {o}
-            </option>
-          ))}
-        </select>
-      );
+      return <Select label={q.title || 'Choose an answer'} value={text} options={q.options} onChange={onChange} />;
     case 'choice':
       return (
         <div className="choices" role="radiogroup" aria-label={q.title}>
           {q.options.map((o, i) => (
-            <label key={i} className="choice">
+            <label key={i} className={`choice${text === o ? ' on' : ''}`}>
               <input type="radio" name={name} checked={text === o} onChange={() => onChange(o)} />
+              <span className="mark radio" aria-hidden="true" />
               <span>{o}</span>
             </label>
           ))}
@@ -176,12 +178,15 @@ function AnswerInput({ q, value, onChange }: { q: Question; value: Answer | unde
       return (
         <div className="choices" role="group" aria-label={q.title}>
           {q.options.map((o, i) => (
-            <label key={i} className="choice">
+            <label key={i} className={`choice${list.includes(o) ? ' on' : ''}`}>
               <input
                 type="checkbox"
                 checked={list.includes(o)}
                 onChange={(e) => onChange(e.target.checked ? [...list, o] : list.filter((x) => x !== o))}
               />
+              <span className="mark box" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="14" height="14"><path d="M5 12l5 5 9-10" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" /></svg>
+              </span>
               <span>{o}</span>
             </label>
           ))}
@@ -190,17 +195,21 @@ function AnswerInput({ q, value, onChange }: { q: Question; value: Answer | unde
     case 'scale': {
       const nums = Array.from({ length: q.scale.max - q.scale.min + 1 }, (_, i) => String(q.scale.min + i));
       return (
-        <div className="scale" role="radiogroup" aria-label={q.title}>
-          {q.scale.minLabel ? <span className="scale-label">{q.scale.minLabel}</span> : null}
-          <div className="scale-nums">
+        <div className="scale">
+          <div className="scale-pills" role="radiogroup" aria-label={q.title}>
             {nums.map((n) => (
-              <label key={n} className="scale-n">
-                <span>{n}</span>
+              <label key={n} className={`scale-pill${text === n ? ' on' : ''}`}>
                 <input type="radio" name={name} checked={text === n} onChange={() => onChange(n)} />
+                <span>{n}</span>
               </label>
             ))}
           </div>
-          {q.scale.maxLabel ? <span className="scale-label">{q.scale.maxLabel}</span> : null}
+          {q.scale.minLabel || q.scale.maxLabel ? (
+            <div className="scale-ends">
+              <span>{q.scale.minLabel}</span>
+              <span>{q.scale.maxLabel}</span>
+            </div>
+          ) : null}
         </div>
       );
     }
