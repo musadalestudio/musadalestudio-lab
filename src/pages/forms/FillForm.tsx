@@ -133,7 +133,7 @@ export function FillForm({ preview = false }: { preview?: boolean }) {
           <Button type="submit" loading={sending} className="submit-btn">
             Submit
           </Button>
-          <Button type="button" variant="text" onClick={() => { setAnswers({}); setErrors({}); }}>
+          <Button type="button" variant="outline" onClick={() => { setAnswers({}); setErrors({}); }}>
             Clear form
           </Button>
         </div>
