@@ -23,7 +23,9 @@ Before calling something done: `npm run lint` and `npm run build`.
 
 - `src/pages/Home.tsx`: hero with the office doodle (`src/components/OfficeDoodle.tsx`)
 - `src/pages/AuthPages.tsx`: log in (email, password) and new account (name, email, password)
-- `src/pages/Tabs.tsx`: the Forms and Placeholder tabs (members only)
+- `src/pages/Home.tsx`: also holds the Forms and Placeholder tabs once you're logged in
+- `src/pages/forms/`: the forms builder (list, editor, responses, and the public fill-in page at `/f/:id`)
+- `src/lib/forms.ts`: every database call for forms, in one place
 - `src/index.css`: every color and size in one place
 
 ## Database
@@ -33,6 +35,10 @@ and are applied to the lab project in the same order.
 
 - `profiles`: one row per lab account (name). Made by a trigger when someone
   signs up. Row Level Security: you can read and update only your own row.
+- `forms`: title, description, questions (a JSON list), draft or published.
+  Only the owner sees and edits their forms; anyone can read a published one.
+- `form_responses`: answers sent to a form. Anyone can send one to a published
+  form; only the form's owner can read or delete them.
 
 ## How we ship
 
