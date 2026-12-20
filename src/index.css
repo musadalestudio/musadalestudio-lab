@@ -335,6 +335,8 @@ h2 { font-weight: 700; font-size: 22px; letter-spacing: -0.01em; margin: 0; }
 .icon-btn:hover:not(:disabled) { border-color: var(--ink); }
 .icon-btn:disabled { opacity: 0.3; cursor: default; }
 .icon-btn:focus-visible { outline: 2px dashed var(--focus); outline-offset: 2px; }
+.icon-btn.danger { width: 42px; height: 42px; background: var(--error); color: var(--paper); border: var(--stroke) solid var(--error); border-radius: var(--radius-sm); }
+.icon-btn.danger:hover:not(:disabled) { background: #8a2f22; border-color: #8a2f22; }
 .icon-btn.ghost { width: 34px; height: 34px; color: var(--ink-faint); }
 .switch-toggle { display: inline-flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 500; cursor: pointer; position: relative; }
 .switch-toggle input { position: absolute; opacity: 0; width: 1px; height: 1px; }

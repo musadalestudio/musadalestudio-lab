@@ -4,6 +4,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { AutoTextarea } from '../../components/AutoTextarea';
 import { Button } from '../../components/Button';
 import { ConfirmDialog } from '../../components/ConfirmDialog';
+import { Icon } from '../../components/Icon';
 import { PillTabs } from '../../components/PillTabs';
 import { deleteForm, getForm, publicLink, saveForm, setStatus } from '../../lib/forms';
 import { newId, newQuestion, type LabForm, type Question } from '../../lib/formTypes';
@@ -156,9 +157,9 @@ export function FormEditor() {
           <Button className="btn-sm" onClick={togglePublish} loading={busy && !confirmDelete}>
             {published ? 'Unpublish' : 'Publish'}
           </Button>
-          <Button variant="text" onClick={() => setConfirmDelete(true)}>
-            Delete
-          </Button>
+          <button type="button" className="icon-btn danger" aria-label="Delete form" title="Delete form" onClick={() => setConfirmDelete(true)}>
+            <Icon name="trash" />
+          </button>
         </div>
       </div>
 
