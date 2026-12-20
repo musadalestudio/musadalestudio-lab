@@ -101,6 +101,12 @@ export function FillForm({ preview = false }: { preview?: boolean }) {
             }}>
             Submit another response
           </Button>
+          {/* TEMPORARY (Srija's call, Dec 20): lets the form's owner jump to the
+              responses while testing. People filling in a form can't see
+              responses anyway: the database only shows them to the owner. */}
+          <Link to={`/forms/${form.id}?view=responses`} className="btn btn-outline btn-sm">
+            Show responses
+          </Link>
         </div>
       </div>
     );

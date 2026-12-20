@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 
 import { AutoTextarea } from '../../components/AutoTextarea';
 import { Button } from '../../components/Button';
@@ -25,7 +25,8 @@ export function FormEditor() {
   const navigate = useNavigate();
   const [form, setForm] = useState<LabForm | null>(null);
   const [missing, setMissing] = useState(false);
-  const [view, setView] = useState<View>('questions');
+  const [params] = useSearchParams();
+  const [view, setView] = useState<View>(params.get('view') === 'responses' ? 'responses' : 'questions');
   const [save, setSave] = useState<SaveState>('saved');
   const [note, setNote] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -140,9 +141,6 @@ export function FormEditor() {
   return (
     <section className="editor">
       <div className="editor-bar">
-        <Link to="/" className="back-link" aria-label="Back to forms" onClick={() => void flush()}>
-          ← Forms
-        </Link>
         <div className="editor-name">
           <strong>{form.title.trim() || 'Untitled form'}</strong>
           <span className={`chip ${form.status}`}>{published ? 'Published' : 'Draft'}</span>
