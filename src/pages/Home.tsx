@@ -23,7 +23,7 @@ export function Home() {
 
   return (
     <>
-      <section className="hero">
+      <section className={session ? 'hero full' : 'hero'}>
         <OfficeDoodle />
         <div className="hero-text">
           <p className="eyebrow">musadale studio · lab</p>
