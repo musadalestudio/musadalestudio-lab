@@ -80,7 +80,7 @@ export function FormsList() {
 
       <ul className="form-cards">
         {forms?.map((f) => (
-          <li key={f.id} className="card form-card">
+          <li key={f.id} className="form-card">
             <button className="form-card-main" onClick={() => navigate(`/forms/${f.id}`)}>
               <span className={`chip ${f.status}`}>{f.status === 'published' ? 'Published' : 'Draft'}</span>
               <span className="form-card-title">{f.title.trim() || 'Untitled form'}</span>

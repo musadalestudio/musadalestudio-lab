@@ -70,7 +70,7 @@ export function FillForm({ preview = false }: { preview?: boolean }) {
     return (
       <div className="fill-page">
         {back}
-        <div className="card fill-card">
+        <div className="q-card fill-card">
           <h1>This form isn’t open</h1>
           <p className="lead">It may have been closed or the link might be off. Check with whoever sent it.</p>
         </div>
@@ -83,7 +83,7 @@ export function FillForm({ preview = false }: { preview?: boolean }) {
     return (
       <div className="fill-page">
         {back}
-        <div className="card fill-card form-head">
+        <div className="q-card fill-card form-head">
           <h1>{form.title || 'Untitled form'}</h1>
           <p className="lead">{preview ? 'That’s how sending works. In preview, nothing was saved.' : 'Thank you! Your response has been recorded.'}</p>
           <Button
@@ -104,13 +104,13 @@ export function FillForm({ preview = false }: { preview?: boolean }) {
     <div className="fill-page">
       {back}
       <form className="fill-form" onSubmit={submit} noValidate>
-        <section className="card fill-card form-head">
+        <section className="q-card fill-card form-head">
           <h1>{form.title || 'Untitled form'}</h1>
           {form.description ? <p className="lead pre">{form.description}</p> : null}
           {anyRequired ? <p className="req-note">* Required</p> : null}
         </section>
         {form.questions.map((q) => (
-          <section key={q.id} id={`q-${q.id}`} className={`card fill-card${errors[q.id] ? ' has-error' : ''}`}>
+          <section key={q.id} id={`q-${q.id}`} className={`q-card fill-card${errors[q.id] ? ' has-error' : ''}`}>
             <p className="fill-q">
               {q.title || 'Untitled question'}
               {q.required ? <span className="req" aria-label="required"> *</span> : null}

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 
+import { AutoTextarea } from '../../components/AutoTextarea';
 import { Button } from '../../components/Button';
 import { ConfirmDialog } from '../../components/ConfirmDialog';
 import { PillTabs } from '../../components/PillTabs';
@@ -29,6 +30,8 @@ export function FormEditor() {
   const [busy, setBusy] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [copied, setCopied] = useState(false);
+  // Which card is being edited: 'head' (title and description) or a question id.
+  const [activeId, setActiveId] = useState<string>('head');
   const pending = useRef<LabForm | null>(null);
   const timer = useRef<number | undefined>(undefined);
 
@@ -136,10 +139,13 @@ export function FormEditor() {
   return (
     <section className="editor">
       <div className="editor-bar">
-        <Link to="/" className="back-link" onClick={() => void flush()}>
+        <Link to="/" className="back-link" aria-label="Back to forms" onClick={() => void flush()}>
           ← Forms
         </Link>
-        <span className={`chip ${form.status}`}>{published ? 'Published' : 'Draft'}</span>
+        <div className="editor-name">
+          <strong>{form.title.trim() || 'Untitled form'}</strong>
+          <span className={`chip ${form.status}`}>{published ? 'Published' : 'Draft'}</span>
+        </div>
         <span className="save-state" aria-live="polite">
           {save === 'saving' ? 'Saving…' : save === 'unsaved' ? 'Unsaved changes' : save === 'error' ? 'Couldn’t save. Retrying when you type.' : 'All changes saved'}
         </span>
@@ -179,19 +185,18 @@ export function FormEditor() {
 
       {view === 'questions' ? (
         <div className="editor-body">
-          <section className="card form-head">
-            <input
+          <section className={`form-head q-card${activeId === 'head' ? ' active' : ''}`} onFocusCapture={() => setActiveId('head')} onClick={() => setActiveId('head')}>
+            <AutoTextarea
               className="form-title"
               aria-label="Form title"
               placeholder="Untitled form"
               value={form.title}
               onChange={(e) => update({ ...form, title: e.target.value })}
             />
-            <textarea
+            <AutoTextarea
               className="form-desc"
               aria-label="Form description"
               placeholder="Form description"
-              rows={2}
               value={form.description}
               onChange={(e) => update({ ...form, description: e.target.value })}
             />
@@ -203,6 +208,8 @@ export function FormEditor() {
               q={q}
               index={i}
               count={qs.length}
+              active={activeId === q.id}
+              onActivate={() => setActiveId(q.id)}
               onChange={(next) => setQuestions(qs.map((x) => (x.id === q.id ? next : x)))}
               onMove={(dir) => {
                 const j = i + dir;
@@ -211,14 +218,28 @@ export function FormEditor() {
                 [copy[i], copy[j]] = [copy[j], copy[i]];
                 setQuestions(copy);
               }}
-              onDuplicate={() => setQuestions([...qs.slice(0, i + 1), { ...q, id: newId() }, ...qs.slice(i + 1)])}
-              onDelete={() => setQuestions(qs.filter((x) => x.id !== q.id))}
+              onDuplicate={() => {
+                const copy = { ...q, id: newId() };
+                setQuestions([...qs.slice(0, i + 1), copy, ...qs.slice(i + 1)]);
+                setActiveId(copy.id);
+              }}
+              onDelete={() => {
+                setQuestions(qs.filter((x) => x.id !== q.id));
+                setActiveId(qs[i - 1]?.id ?? qs[i + 1]?.id ?? 'head');
+              }}
             />
           ))}
 
-          <Button variant="outline" className="add-question" onClick={() => setQuestions([...qs, newQuestion()])}>
-            Add question
-          </Button>
+          <button
+            type="button"
+            className="add-question"
+            onClick={() => {
+              const q = newQuestion();
+              setQuestions([...qs, q]);
+              setActiveId(q.id);
+            }}>
+            <span aria-hidden="true">+</span> Add question
+          </button>
         </div>
       ) : (
         <FormResponses form={form} />

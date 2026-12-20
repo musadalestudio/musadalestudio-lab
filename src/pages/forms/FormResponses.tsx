@@ -36,7 +36,7 @@ export function FormResponses({ form }: { form: LabForm }) {
 
   return (
     <div className="editor-body">
-      <section className="card form-head">
+      <section className="q-card form-head">
         <h2>
           {items.length} {items.length === 1 ? 'response' : 'responses'}
         </h2>
@@ -50,7 +50,7 @@ export function FormResponses({ form }: { form: LabForm }) {
       </section>
 
       {items.map((r, n) => (
-        <section key={r.id} className="card response">
+        <section key={r.id} className="q-card response">
           <div className="response-head">
             <strong>Response {items.length - n}</strong>
             <span className="form-card-meta">{new Date(r.created_at).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })}</span>
