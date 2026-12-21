@@ -36,14 +36,19 @@ and are applied to the lab project in the same order.
 - `profiles`: one row per lab account (name). Made by a trigger when someone
   signs up. Row Level Security: you can read and update only your own row.
 - `forms`: title, description, questions (a JSON list), draft or published.
-  Only the owner sees and edits their forms; anyone can read a published one.
-- `form_responses`: answers sent to a form. Anyone can send one to a published
-  form; only the form's owner can read or delete them.
+  Each form has a short link code and an access level: anyone with the link,
+  or only added emails. Only the owner sees and edits their forms. People
+  filling in a form never read the table: they open and submit it through two
+  database functions (`open_form`, `submit_form`) that check the access level
+  and show only the questions.
+- `form_responses`: answers sent to a form, with the person's email on
+  invite-only forms. Only the form's owner can read or delete them.
 
-## Two sites from one repo
+## Shared forms
 
-The lab (default) and a forms-only site (`VITE_SITE=forms`) that shared form
-links open on. See `DEPLOY.md` for putting both online.
+A published form opens at `/f/<code>` on the same site. That page shows only
+the form: no lab header, no other forms, no responses. See `DEPLOY.md` for
+putting the site online.
 
 ## How we ship
 
