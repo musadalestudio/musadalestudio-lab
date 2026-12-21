@@ -23,7 +23,14 @@ const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 export function AuthCard({ initial }: { initial: Mode }) {
   const { member: session, logIn, signUp } = useAuth();
   const navigate = useNavigate();
-  const from = (useLocation().state as { from?: string } | null)?.from ?? '/';
+  const location = useLocation();
+  const from = (location.state as { from?: string } | null)?.from ?? '/';
+  const arrived = new URLSearchParams(location.search);
+  const notice = arrived.has('confirmed')
+    ? 'Your email is confirmed. Log in to get into the lab.'
+    : arrived.get('link') === 'expired'
+      ? 'That link has expired or was already used. Log in, or make your account again.'
+      : null;
   const [mode, setMode] = useState<Mode>(initial);
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -91,6 +98,11 @@ export function AuthCard({ initial }: { initial: Mode }) {
           <h1>{login ? 'Welcome back' : 'New account'}</h1>
           <p className="lead">{login ? 'Log in to get into the lab.' : 'Make an account to get into the lab.'}</p>
         </div>
+        {notice && login ? (
+          <p className="notice" role="status">
+            {notice}
+          </p>
+        ) : null}
         {!login ? (
           <TextField label="Name" autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} maxLength={80} />
         ) : null}

@@ -5,7 +5,8 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 import type { Session } from '@supabase/supabase-js';
 
-import { supabase } from './supabase';
+import { DOOR } from './door';
+import { confirmLinkFailed, fromConfirmLink, supabase } from './supabase';
 
 type AuthState = {
   session: Session | null;
@@ -28,8 +29,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    supabase.auth.getSession().then(({ data }) => {
-      setSession(data.session);
+    supabase.auth.getSession().then(async ({ data }) => {
+      if (fromConfirmLink || confirmLinkFailed) {
+        // A confirm link signs people in by itself. End that sign-in and send
+        // them to the log-in page, so only their password gets them in.
+        if (data.session) await supabase.auth.signOut();
+        const target = `${DOOR}/login?${confirmLinkFailed ? 'link=expired' : 'confirmed=1'}`;
+        if (window.location.pathname + window.location.search !== target || window.location.hash) {
+          window.location.replace(target);
+          return; // the page reloads on the log-in screen
+        }
+        setSession(null);
+      } else {
+        setSession(data.session);
+      }
       setLoading(false);
     });
     const { data } = supabase.auth.onAuthStateChange((_event, s) => setSession(s));
@@ -69,7 +82,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const { data, error } = await supabase.auth.signUp({
         email: email.trim(),
         password,
-        options: { data: { name: n.trim() }, emailRedirectTo: window.location.origin },
+        options: { data: { name: n.trim() }, emailRedirectTo: `${window.location.origin}${DOOR}/login?confirmed=1` },
       });
       if (error) return { error: friendly(error.message) };
       // If the project asks people to confirm their email, there's no session yet.
