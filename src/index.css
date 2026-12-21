@@ -544,3 +544,6 @@ textarea.fill-input { min-height: 88px; line-height: 1.5; }
   .scale-pill { width: 38px; height: 38px; }
   .fill-actions { flex-direction: column-reverse; align-items: stretch; gap: 12px; }
 }
+
+/* Nothing to see: a plain white page for anyone outside the lab. */
+.blank { position: fixed; inset: 0; background: #fff; }

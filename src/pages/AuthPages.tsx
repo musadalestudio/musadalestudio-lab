@@ -5,6 +5,7 @@ import { Button } from '../components/Button';
 import { PillTabs } from '../components/PillTabs';
 import { TextField } from '../components/TextField';
 import { useAuth } from '../lib/auth';
+import { DOOR } from '../lib/door';
 
 type Mode = 'login' | 'signup';
 
@@ -17,7 +18,7 @@ const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 /**
  * One card for both log in and new account, with a tab switch at the top,
- * like the counter in the app. /login and /signup open the matching tab.
+ * like the counter in the app. The door's /login and /signup open the matching tab.
  */
 export function AuthCard({ initial }: { initial: Mode }) {
   const { member: session, logIn, signUp } = useAuth();
@@ -36,7 +37,7 @@ export function AuthCard({ initial }: { initial: Mode }) {
   function switchTo(next: Mode) {
     setMode(next);
     setError(null);
-    navigate(next === 'login' ? '/login' : '/signup', { replace: true, state: { from } });
+    navigate(`${DOOR}/${next}`, { replace: true, state: { from } });
   }
 
   async function submit(e: FormEvent) {
@@ -111,7 +112,7 @@ export function AuthCard({ initial }: { initial: Mode }) {
           {login ? 'Log in' : 'Make my account'}
         </Button>
         <p className="switch">
-          <Link to="/">Back to the lab</Link>
+          <Link to={DOOR}>Back</Link>
         </p>
       </form>
     </section>

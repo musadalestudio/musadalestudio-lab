@@ -3,6 +3,15 @@
 One repo, one Vercel project. Give it a neutral name (nothing about musadale
 or the lab), because shared form links show it: `https://<name>.vercel.app/f/<code>`.
 
+Who sees what:
+
+- `/studio`: the lab's front door (log in, new account). Bookmark it.
+- `/` and every lab page: the lab, for people with a lab account. Anyone
+  else gets a blank white page.
+- `/f/<code>`: a shared form, for whoever the form allows.
+
+The door's path is set in `src/lib/door.ts`.
+
 ## 1. Vercel
 
 1. In Vercel: **Add New → Project**, import `musadalestudio/musadalestudio-lab`.

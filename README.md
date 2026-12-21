@@ -47,7 +47,10 @@ and are applied to the lab project in the same order.
 ## Shared forms
 
 A published form opens at `/f/<code>` on the same site. That page shows only
-the form: no lab header, no other forms, no responses. See `DEPLOY.md` for
+the form: no lab header, no other forms, no responses.
+
+The lab's front door is at `/studio` (set in `src/lib/door.ts`). Anyone
+without a lab account sees a blank white page everywhere else. See `DEPLOY.md` for
 putting the site online.
 
 ## How we ship

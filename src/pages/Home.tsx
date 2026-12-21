@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom';
 import { OfficeDoodle } from '../components/OfficeDoodle';
 import { PillTabs } from '../components/PillTabs';
 import { useAuth } from '../lib/auth';
+import { DOOR } from '../lib/door';
 import { Forms, Placeholder } from './Tabs';
 
 type LabTab = 'forms' | 'placeholder';
@@ -14,7 +15,7 @@ const LAB_TABS: { value: LabTab; label: string }[] = [
 ];
 
 /**
- * The home page. Logged out: the office doodle with log in / new account.
+ * The lab home. At the front door (logged out): the office doodle with log in / new account.
  * Logged in: the same hero, then the lab tabs under it (Forms open first).
  */
 export function Home() {
@@ -34,10 +35,10 @@ export function Home() {
           </p>
           {!session && !loading ? (
             <div className="hero-actions">
-              <Link to="/login" className="btn btn-primary">
+              <Link to={`${DOOR}/login`} className="btn btn-primary">
                 Log in
               </Link>
-              <Link to="/signup" className="btn btn-outline">
+              <Link to={`${DOOR}/signup`} className="btn btn-outline">
                 New account
               </Link>
             </div>
