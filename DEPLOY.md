@@ -1,7 +1,7 @@
 # Putting the lab online
 
-One repo, one Vercel project, named `md-cabin`. Shared form links show the
-name: `https://md-cabin.vercel.app/f/<code>`.
+One repo, one Vercel project, named `md-lab`. Shared form links show the
+name: `https://md-lab.vercel.app/f/<code>`.
 
 Who sees what:
 
@@ -19,7 +19,7 @@ repo). That's safe: the only key in it is the publishable one, which only
 allows what the database's security rules allow. Never commit `.env.local`.
 
 1. In Vercel: **Add New → Project**, import `musadalestudio/musadalestudio-lab`.
-2. Name it `md-cabin`. Framework: **Vite** (Vercel finds it).
+2. Name it `md-lab`. Framework: **Vite** (Vercel finds it).
 3. Environment variables (copy from `.env.example`):
    - `VITE_SUPABASE_URL`
    - `VITE_SUPABASE_PUBLISHABLE_KEY`
@@ -29,8 +29,8 @@ allows what the database's security rules allow. Never commit `.env.local`.
 
 Supabase dashboard → the lab project → **Authentication → URL Configuration**:
 
-- **Site URL:** `https://md-cabin.vercel.app`
-- **Redirect URLs:** add `https://md-cabin.vercel.app/**`
+- **Site URL:** `https://md-lab.vercel.app`
+- **Redirect URLs:** add `https://md-lab.vercel.app/**`
 
 Without this, the email links (sign-up confirmations and invite-only forms) send people to the wrong place.
 
