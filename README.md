@@ -40,6 +40,11 @@ and are applied to the lab project in the same order.
 - `form_responses`: answers sent to a form. Anyone can send one to a published
   form; only the form's owner can read or delete them.
 
+## Two sites from one repo
+
+The lab (default) and a forms-only site (`VITE_SITE=forms`) that shared form
+links open on. See `DEPLOY.md` for putting both online.
+
 ## How we ship
 
 feature branch → pull request into `staging` → pull request into `main` when

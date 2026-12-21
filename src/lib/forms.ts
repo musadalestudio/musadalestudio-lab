@@ -147,7 +147,12 @@ export async function deleteResponse(id: string) {
   fail(error);
 }
 
-/** The address people use to fill in a published form. */
+/**
+ * The address people use to fill in a published form. Shared forms live on
+ * their own neutral site (VITE_FORMS_URL), so the link never shows the lab.
+ * Without it set (like when running locally), the lab's own address is used.
+ */
 export function publicLink(slug: string) {
-  return `${window.location.origin}/f/${slug}`;
+  const base = (import.meta.env.VITE_FORMS_URL as string | undefined)?.replace(/\/+$/, '') || window.location.origin;
+  return `${base}/f/${slug}`;
 }

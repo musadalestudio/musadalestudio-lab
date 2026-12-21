@@ -1,5 +1,4 @@
 import { useState, type ClipboardEvent, type KeyboardEvent } from 'react';
-import { Link } from 'react-router-dom';
 
 import { Button } from '../../components/Button';
 import { Icon } from '../../components/Icon';
@@ -81,9 +80,9 @@ export function SharePanel({ form, onChange, onPublish, publishing, beforeOpen }
                 <Button variant="outline" className="btn-sm" onClick={copy}>
                   {copied ? 'Copied' : 'Copy link'}
                 </Button>
-                <Link to={`/f/${form.slug}`} className="btn btn-outline btn-sm" onClick={beforeOpen}>
+                <a href={link} target="_blank" rel="noreferrer" className="btn btn-outline btn-sm" onClick={beforeOpen}>
                   Open form
-                </Link>
+                </a>
               </div>
             </div>
             <p className="hint">People who open it see only this form. Nothing of the lab.</p>
