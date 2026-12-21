@@ -229,8 +229,6 @@ export function FormEditor() {
         <SharePanel
           form={form}
           onChange={(patch) => update({ ...form, ...patch })}
-          onPublish={togglePublish}
-          publishing={busy}
           beforeOpen={() => void flush()}
         />
       )}

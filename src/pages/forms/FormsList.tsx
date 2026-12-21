@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 
 import { Button } from '../../components/Button';
 import { ConfirmDialog } from '../../components/ConfirmDialog';
+import { Icon } from '../../components/Icon';
 import { useAuth } from '../../lib/auth';
 import { createForm, deleteForm, listForms } from '../../lib/forms';
 import type { LabForm } from '../../lib/formTypes';
@@ -94,9 +95,14 @@ export function FormsList() {
               <Button variant="outline" className="btn-sm" onClick={() => navigate(`/forms/${f.id}`)}>
                 Edit
               </Button>
-              <Button variant="text" onClick={() => setToDelete(f)}>
-                Delete
-              </Button>
+              <button
+                type="button"
+                className="icon-btn danger"
+                aria-label={`Delete ${f.title.trim() || 'Untitled form'}`}
+                title="Delete form"
+                onClick={() => setToDelete(f)}>
+                <Icon name="trash" />
+              </button>
             </div>
           </li>
         ))}

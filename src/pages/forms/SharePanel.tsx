@@ -8,8 +8,6 @@ import { isEmail, type FormAccess, type LabForm } from '../../lib/formTypes';
 type Props = {
   form: LabForm;
   onChange: (patch: Partial<Pick<LabForm, 'access' | 'allowed_emails'>>) => void;
-  onPublish: () => void;
-  publishing: boolean;
   beforeOpen: () => void;
 };
 
@@ -19,7 +17,7 @@ const ACCESS: { value: FormAccess; title: string; hint: string }[] = [
 ];
 
 /** The Share tab: the form's link, and who can fill it in. */
-export function SharePanel({ form, onChange, onPublish, publishing, beforeOpen }: Props) {
+export function SharePanel({ form, onChange, beforeOpen }: Props) {
   const [copied, setCopied] = useState(false);
   const [draft, setDraft] = useState('');
   const [bad, setBad] = useState<string | null>(null);
@@ -68,9 +66,9 @@ export function SharePanel({ form, onChange, onPublish, publishing, beforeOpen }
   return (
     <div className="editor-body">
       <section className="q-card share-card">
-        <h2>Link</h2>
         {published ? (
           <>
+            <h2>Link</h2>
             <div className="link-row">
               <span className="link-pill" title={link}>
                 <Icon name="link" size={18} />
@@ -88,11 +86,9 @@ export function SharePanel({ form, onChange, onPublish, publishing, beforeOpen }
             <p className="hint">People who open it see only this form. Nothing of the lab.</p>
           </>
         ) : (
-          <div className="link-row">
+          <div className="share-head">
+            <h2>Link</h2>
             <p className="lead">Publish the form to get its link.</p>
-            <Button className="btn-sm" onClick={onPublish} loading={publishing}>
-              Publish
-            </Button>
           </div>
         )}
       </section>
