@@ -18,7 +18,7 @@ const LAB_TABS: { value: LabTab; label: string }[] = [
  * Logged in: the same hero, then the lab tabs under it (Forms open first).
  */
 export function Home() {
-  const { session, name, loading } = useAuth();
+  const { member: session, name, loading } = useAuth();
   const [tab, setTab] = useState<LabTab>('forms');
 
   return (

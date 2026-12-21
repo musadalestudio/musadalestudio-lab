@@ -16,12 +16,19 @@ export type Question = {
 
 export type FormStatus = 'draft' | 'published';
 
+/** Who can fill a form in: anyone with the link, or only the emails you add. */
+export type FormAccess = 'anyone' | 'restricted';
+
 export type LabForm = {
   id: string;
+  /** The short code in the form's link: /f/<slug>. */
+  slug: string;
   title: string;
   description: string;
   questions: Question[];
   status: FormStatus;
+  access: FormAccess;
+  allowed_emails: string[];
   updated_at?: string;
   response_count?: number;
 };
@@ -30,7 +37,15 @@ export type LabForm = {
 export type Answer = string | string[];
 export type Answers = Record<string, Answer>;
 
-export type FormResponse = { id: string; answers: Answers; created_at: string };
+export type FormResponse = { id: string; answers: Answers; created_at: string; respondent_email?: string | null };
+
+/** What someone opening a shared link gets back: only the form, nothing else. */
+export type PublicForm = Pick<LabForm, 'slug' | 'title' | 'description' | 'questions'>;
+/** open = show the form; sign_in = only added emails, confirm yours first; not_allowed = your email isn't on the list; closed = not published or no such form. */
+export type OpenState = 'open' | 'sign_in' | 'not_allowed' | 'closed';
+
+const EMAIL = /^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]+$/;
+export const isEmail = (s: string) => EMAIL.test(s.trim());
 
 export const QUESTION_TYPES: { value: QuestionType; label: string }[] = [
   { value: 'short', label: 'Short answer' },

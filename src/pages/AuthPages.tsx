@@ -20,7 +20,7 @@ const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
  * like the counter in the app. /login and /signup open the matching tab.
  */
 export function AuthCard({ initial }: { initial: Mode }) {
-  const { session, logIn, signUp } = useAuth();
+  const { member: session, logIn, signUp } = useAuth();
   const navigate = useNavigate();
   const from = (useLocation().state as { from?: string } | null)?.from ?? '/';
   const [mode, setMode] = useState<Mode>(initial);

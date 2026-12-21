@@ -6,15 +6,17 @@ import { Button } from '../../components/Button';
 import { ConfirmDialog } from '../../components/ConfirmDialog';
 import { Icon } from '../../components/Icon';
 import { PillTabs } from '../../components/PillTabs';
-import { deleteForm, getForm, publicLink, saveForm, setStatus } from '../../lib/forms';
+import { deleteForm, getForm, saveForm, setStatus } from '../../lib/forms';
 import { newId, newQuestion, type LabForm, type Question } from '../../lib/formTypes';
 import { FormResponses } from './FormResponses';
 import { QuestionEditor } from './QuestionEditor';
+import { SharePanel } from './SharePanel';
 
-type View = 'questions' | 'responses';
+type View = 'questions' | 'responses' | 'share';
 const VIEWS: { value: View; label: string }[] = [
   { value: 'questions', label: 'Questions' },
   { value: 'responses', label: 'Responses' },
+  { value: 'share', label: 'Share' },
 ];
 
 type SaveState = 'saved' | 'saving' | 'unsaved' | 'error';
@@ -26,12 +28,14 @@ export function FormEditor() {
   const [form, setForm] = useState<LabForm | null>(null);
   const [missing, setMissing] = useState(false);
   const [params] = useSearchParams();
-  const [view, setView] = useState<View>(params.get('view') === 'responses' ? 'responses' : 'questions');
+  const [view, setView] = useState<View>(() => {
+    const v = params.get('view');
+    return v === 'responses' || v === 'share' ? v : 'questions';
+  });
   const [save, setSave] = useState<SaveState>('saved');
   const [note, setNote] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
-  const [copied, setCopied] = useState(false);
   // Which card is being edited: 'head' (title and description) or a question id.
   const [activeId, setActiveId] = useState<string>('head');
   const pending = useRef<LabForm | null>(null);
@@ -108,6 +112,8 @@ export function FormEditor() {
       const next = published ? 'draft' : 'published';
       await setStatus(form.id, next);
       setForm({ ...form, status: next });
+      // Just published: show the link and who can fill it in.
+      if (next === 'published') setView('share');
     } catch {
       setNote('Oops, that one slipped through our fingers. Try again?');
     }
@@ -125,16 +131,6 @@ export function FormEditor() {
       setNote('Couldn’t delete the form. Try again?');
       setBusy(false);
       setConfirmDelete(false);
-    }
-  }
-
-  async function copyLink() {
-    try {
-      await navigator.clipboard.writeText(publicLink(form!.id));
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 1600);
-    } catch {
-      setNote('Couldn’t copy. You can select the link and copy it yourself.');
     }
   }
 
@@ -165,19 +161,6 @@ export function FormEditor() {
         <p className="error editor-note" role="alert">
           {note}
         </p>
-      ) : null}
-
-      {published ? (
-        <div className="share">
-          <span>Anyone with this link can fill it in:</span>
-          <code>{publicLink(form.id)}</code>
-          <Button variant="outline" className="btn-sm" onClick={copyLink}>
-            {copied ? 'Copied' : 'Copy link'}
-          </Button>
-          <Link to={`/f/${form.id}`} className="btn btn-outline btn-sm" onClick={() => void flush()}>
-            Open form
-          </Link>
-        </div>
       ) : null}
 
       <PillTabs label="Form sections" tabs={VIEWS} value={view} onChange={setView} className="editor-tabs" />
@@ -240,8 +223,16 @@ export function FormEditor() {
             <span aria-hidden="true">+</span> Add question
           </button>
         </div>
-      ) : (
+      ) : view === 'responses' ? (
         <FormResponses form={form} />
+      ) : (
+        <SharePanel
+          form={form}
+          onChange={(patch) => update({ ...form, ...patch })}
+          onPublish={togglePublish}
+          publishing={busy}
+          beforeOpen={() => void flush()}
+        />
       )}
 
       <ConfirmDialog

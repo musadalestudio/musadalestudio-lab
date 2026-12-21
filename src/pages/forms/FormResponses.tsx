@@ -53,6 +53,7 @@ export function FormResponses({ form }: { form: LabForm }) {
         <section key={r.id} className="q-card response">
           <div className="response-head">
             <strong>Response {items.length - n}</strong>
+            {r.respondent_email ? <span className="email-chip plain">{r.respondent_email}</span> : null}
             <span className="form-card-meta">{new Date(r.created_at).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })}</span>
             <IconButton name="trash" label="Delete response" onClick={() => setToDelete(r)} />
           </div>

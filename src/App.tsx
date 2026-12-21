@@ -10,7 +10,7 @@ import { Home } from './pages/Home';
 
 /** Pages behind the lab door: only for people who are logged in. */
 function Members({ children }: { children: ReactNode }) {
-  const { session, loading } = useAuth();
+  const { member: session, loading } = useAuth();
   const location = useLocation();
   if (loading) return <div className="loading"><span className="spinner" /></div>;
   if (!session) return <Navigate to="/login" replace state={{ from: location.pathname }} />;
@@ -30,7 +30,7 @@ export default function App() {
           </Route>
           {/* No lab header on these: they're what people filling in a form see. */}
           <Route path="forms/:id/preview" element={<Members><FillForm preview /></Members>} />
-          <Route path="f/:id" element={<FillForm />} />
+          <Route path="f/:slug" element={<FillForm />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </BrowserRouter>

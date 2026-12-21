@@ -9,6 +9,8 @@ import { supabase } from './supabase';
 
 type AuthState = {
   session: Session | null;
+  /** True only for lab accounts. People who confirmed an email to fill in a form are signed in but not members. */
+  member: boolean;
   name: string | null;
   loading: boolean;
   signUp: (name: string, email: string, password: string) => Promise<{ error?: string; needsConfirm?: boolean }>;
@@ -20,8 +22,9 @@ const AuthContext = createContext<AuthState | null>(null);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
-  // The name saved in the profiles table, keyed by whose it is.
-  const [profile, setProfile] = useState<{ id: string; name: string } | null>(null);
+  // The profile row (lab accounts only), keyed by whose it is.
+  const [profile, setProfile] = useState<{ id: string; name: string | null } | null>(null);
+  const [checked, setChecked] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -43,7 +46,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       .eq('id', session.user.id)
       .maybeSingle()
       .then(({ data }) => {
-        if (data?.name) setProfile({ id, name: data.name });
+        setProfile(data ? { id, name: data.name } : null);
+        setChecked(id);
       });
   }, [session]);
 
@@ -53,10 +57,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       ((session.user.user_metadata?.name as string | undefined) ?? null)
     : null;
 
+  const member = !!session && profile?.id === session.user.id;
+  const checking = !!session && checked !== session.user.id;
+
   const value: AuthState = {
     session,
+    member,
     name,
-    loading,
+    loading: loading || checking,
     async signUp(n, email, password) {
       const { data, error } = await supabase.auth.signUp({
         email: email.trim(),

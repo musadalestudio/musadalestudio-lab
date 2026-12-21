@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { Link, Outlet } from 'react-router-dom';
 
 import { useAuth } from '../lib/auth';
@@ -6,7 +7,10 @@ const YEAR = new Date().getFullYear();
 
 /** Header (studio name, log out) and footer around every page. */
 export function Layout() {
-  const { session, logOut } = useAuth();
+  const { member: session, logOut } = useAuth();
+  useEffect(() => {
+    document.title = 'musadale studio · lab';
+  }, []);
   return (
     <div className="page">
       <header className="top">

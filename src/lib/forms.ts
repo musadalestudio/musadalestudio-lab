@@ -1,20 +1,36 @@
 /**
  * Everything the lab does with forms, in one place: list, create, save,
- * publish, delete, fill in, and read responses. Pages call these and never
- * talk to the database directly.
+ * publish, share, delete, fill in, and read responses. Pages call these and
+ * never talk to the database directly.
+ *
+ * The public side (people filling in a shared form) only goes through two
+ * database functions, open_form and submit_form, so a shared link gives away
+ * the form and nothing else.
  */
 import { supabase } from './supabase';
-import { normalize, type Answers, type FormResponse, type FormStatus, type LabForm } from './formTypes';
+import {
+  normalize,
+  type Answers,
+  type FormAccess,
+  type FormResponse,
+  type FormStatus,
+  type LabForm,
+  type OpenState,
+  type PublicForm,
+} from './formTypes';
 
-const FIELDS = 'id, title, description, questions, status, updated_at';
+const FIELDS = 'id, slug, title, description, questions, status, access, allowed_emails, updated_at';
 
 function toForm(row: Record<string, unknown>): LabForm {
   return {
     id: row.id as string,
+    slug: (row.slug as string) ?? '',
     title: (row.title as string) ?? '',
     description: (row.description as string) ?? '',
     questions: ((row.questions as unknown[]) ?? []).map((q) => normalize(q as object)),
     status: row.status as FormStatus,
+    access: ((row.access as FormAccess) ?? 'anyone'),
+    allowed_emails: (row.allowed_emails as string[]) ?? [],
     updated_at: row.updated_at as string | undefined,
   };
 }
@@ -53,10 +69,18 @@ export async function getForm(id: string): Promise<LabForm | null> {
   return data ? toForm(data) : null;
 }
 
-export async function saveForm(form: Pick<LabForm, 'id' | 'title' | 'description' | 'questions'>) {
+export async function saveForm(
+  form: Pick<LabForm, 'id' | 'title' | 'description' | 'questions' | 'access' | 'allowed_emails'>,
+) {
   const { error } = await supabase
     .from('forms')
-    .update({ title: form.title, description: form.description, questions: form.questions })
+    .update({
+      title: form.title,
+      description: form.description,
+      questions: form.questions,
+      access: form.access,
+      allowed_emails: form.allowed_emails.map((e) => e.trim().toLowerCase()),
+    })
     .eq('id', form.id);
   fail(error);
 }
@@ -74,28 +98,44 @@ export async function deleteForm(id: string) {
   fail(error);
 }
 
-/** For the public fill-in page: only works when the form is published. */
-export async function getPublishedForm(id: string): Promise<LabForm | null> {
-  const { data, error } = await supabase
-    .from('forms')
-    .select('id, title, description, questions, status')
-    .eq('id', id)
-    .eq('status', 'published')
-    .maybeSingle();
+/** Open a shared form by its link code. */
+export async function openForm(slug: string): Promise<{ state: OpenState; form?: PublicForm }> {
+  const { data, error } = await supabase.rpc('open_form', { p_slug: slug });
   fail(error);
-  return data ? toForm(data) : null;
+  const res = data as { state: OpenState; form?: PublicForm };
+  if (res.form) res.form = { ...res.form, questions: res.form.questions.map((q) => normalize(q)) };
+  return res;
 }
 
-export async function submitResponse(formId: string, answers: Answers) {
-  // No .select() here: people filling in a form can't read responses back.
-  const { error } = await supabase.from('form_responses').insert({ form_id: formId, answers });
+export async function submitForm(slug: string, answers: Answers) {
+  const { error } = await supabase.rpc('submit_form', { p_slug: slug, p_answers: answers });
   fail(error);
+}
+
+/**
+ * For forms limited to added emails: email the person a link that confirms
+ * their address and brings them back to the form. Their login is marked as
+ * "respondent", so it never becomes a lab account.
+ * `verified` is only true in the preview, where there's no email.
+ */
+export async function requestFormAccess(email: string): Promise<{ verified?: boolean }> {
+  const { error } = await supabase.auth.signInWithOtp({
+    email: email.trim().toLowerCase(),
+    options: { shouldCreateUser: true, data: { respondent: true }, emailRedirectTo: window.location.href },
+  });
+  fail(error);
+  return {};
+}
+
+/** Forget the confirmed email on this device (to try a different one). */
+export async function forgetFormAccess() {
+  await supabase.auth.signOut();
 }
 
 export async function listResponses(formId: string): Promise<FormResponse[]> {
   const { data, error } = await supabase
     .from('form_responses')
-    .select('id, answers, created_at')
+    .select('id, answers, created_at, respondent_email')
     .eq('form_id', formId)
     .order('created_at', { ascending: false });
   fail(error);
@@ -108,6 +148,6 @@ export async function deleteResponse(id: string) {
 }
 
 /** The address people use to fill in a published form. */
-export function publicLink(id: string) {
-  return `${window.location.origin}/f/${id}`;
+export function publicLink(slug: string) {
+  return `${window.location.origin}/f/${slug}`;
 }

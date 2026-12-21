@@ -4,29 +4,44 @@ import { Link, useParams } from 'react-router-dom';
 import { AutoTextarea } from '../../components/AutoTextarea';
 import { Button } from '../../components/Button';
 import { Select } from '../../components/Select';
-import { getForm, getPublishedForm, submitResponse } from '../../lib/forms';
-import { isBlank, type Answer, type Answers, type LabForm, type Question } from '../../lib/formTypes';
+import { useAuth } from '../../lib/auth';
+import { forgetFormAccess, getForm, openForm, requestFormAccess, submitForm } from '../../lib/forms';
+import { isBlank, isEmail, type Answer, type Answers, type OpenState, type PublicForm, type Question } from '../../lib/formTypes';
 
 /**
- * The page people fill in. `preview` is the owner's look at a draft:
- * same page, nothing saved. The public page has no studio branding, so a
- * survey never gives away who's asking.
+ * The page people fill in. It shows the form and nothing else: no lab header,
+ * no studio name, no links back. `preview` is the owner's look at a draft
+ * (same page, nothing saved).
  */
 export function FillForm({ preview = false }: { preview?: boolean }) {
-  const { id = '' } = useParams();
-  const [form, setForm] = useState<LabForm | null>(null);
-  const [missing, setMissing] = useState(false);
+  const { id = '', slug = '' } = useParams();
+  const { session } = useAuth();
+  const [state, setState] = useState<OpenState | 'loading'>('loading');
+  const [form, setForm] = useState<PublicForm | null>(null);
   const [answers, setAnswers] = useState<Answers>({});
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [sending, setSending] = useState(false);
   const [sent, setSent] = useState(false);
   const [fail, setFail] = useState<string | null>(null);
+  const [reload, setReload] = useState(0);
+  const who = session?.user.id ?? '';
 
   useEffect(() => {
-    (preview ? getForm(id) : getPublishedForm(id))
-      .then((f) => (f ? setForm(f) : setMissing(true)))
-      .catch(() => setMissing(true));
-  }, [id, preview]);
+    const load = preview
+      ? getForm(id).then((f) => (f ? { state: 'open' as const, form: f } : { state: 'closed' as const }))
+      : openForm(slug);
+    load
+      .then((r) => {
+        setForm(r.form ?? null);
+        setState(r.state);
+      })
+      .catch(() => setState('closed'));
+  }, [id, slug, preview, who, reload]);
+
+  // The browser tab shows the form's own title, never the lab's.
+  useEffect(() => {
+    document.title = form?.title?.trim() || 'Form';
+  }, [form]);
 
   const set = (qid: string, a: Answer) => {
     setAnswers((s) => ({ ...s, [qid]: a }));
@@ -51,7 +66,7 @@ export function FillForm({ preview = false }: { preview?: boolean }) {
       // Only keep answers to questions that are on the form.
       const clean: Answers = {};
       for (const q of form.questions) if (!isBlank(answers[q.id])) clean[q.id] = answers[q.id];
-      await submitResponse(form.id, clean);
+      await submitForm(form.slug, clean);
       setSent(true);
     } catch {
       setFail('Oops, that one slipped through our fingers. Your answers are still here, try again.');
@@ -68,18 +83,28 @@ export function FillForm({ preview = false }: { preview?: boolean }) {
     </div>
   ) : null;
 
-  if (missing) {
+  if (state === 'loading') return <div className="fill-page loading"><span className="spinner" /></div>;
+
+  if (state === 'sign_in' || state === 'not_allowed') {
+    return (
+      <div className="fill-page">
+        {back}
+        <EmailGate notAllowed={state === 'not_allowed'} onVerified={() => setReload((n) => n + 1)} />
+      </div>
+    );
+  }
+
+  if (state === 'closed' || !form) {
     return (
       <div className="fill-page">
         {back}
         <div className="fill-done">
           <h1>This form isn’t open</h1>
-          <p className="lead">It may have been closed or the link might be off. Check with whoever sent it.</p>
+          <p className="lead">It may have been closed, or the link might be off. Check with whoever sent it.</p>
         </div>
       </div>
     );
   }
-  if (!form) return <div className="fill-page loading"><span className="spinner" /></div>;
 
   if (sent) {
     return (
@@ -101,12 +126,6 @@ export function FillForm({ preview = false }: { preview?: boolean }) {
             }}>
             Submit another response
           </Button>
-          {/* TEMPORARY (Srija's call, Dec 20): lets the form's owner jump to the
-              responses while testing. People filling in a form can't see
-              responses anyway: the database only shows them to the owner. */}
-          <Link to={`/forms/${form.id}?view=responses`} className="btn btn-outline btn-sm">
-            Show responses
-          </Link>
         </div>
       </div>
     );
@@ -220,4 +239,76 @@ function AnswerInput({ q, value, onChange }: { q: Question; value: Answer | unde
       );
     }
   }
+}
+
+/**
+ * For forms limited to added emails: the person confirms their email with a
+ * link we send them, then comes back to the form. Plain and neutral, no lab.
+ */
+function EmailGate({ notAllowed, onVerified }: { notAllowed: boolean; onVerified: () => void }) {
+  const [email, setEmail] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [sentTo, setSentTo] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  async function send(e: FormEvent) {
+    e.preventDefault();
+    if (!isEmail(email)) return setError('That email looks a little off. Mind checking it?');
+    setBusy(true);
+    setError(null);
+    try {
+      const res = await requestFormAccess(email);
+      if (res.verified) onVerified();
+      else setSentTo(email.trim());
+    } catch {
+      setError('Couldn’t send the link just now. Try again in a minute?');
+    }
+    setBusy(false);
+  }
+
+  if (notAllowed) {
+    return (
+      <div className="fill-done">
+        <h1>This form is invite-only</h1>
+        <p className="lead">The email you confirmed isn’t on the list for this form. If you were invited with another email, use that one.</p>
+        <Button variant="outline" onClick={async () => { await forgetFormAccess(); onVerified(); }}>
+          Use a different email
+        </Button>
+      </div>
+    );
+  }
+
+  if (sentTo) {
+    return (
+      <div className="fill-done">
+        <h1>Check your inbox</h1>
+        <p className="lead">
+          We sent a link to <strong>{sentTo}</strong>. Open it on this device and the form will open.
+        </p>
+        <Button variant="text" onClick={() => setSentTo(null)}>
+          Use a different email
+        </Button>
+      </div>
+    );
+  }
+
+  return (
+    <form className="fill-done gate" onSubmit={send} noValidate>
+      <h1>This form is invite-only</h1>
+      <p className="lead">Enter the email you were invited with. We’ll send you a link to open the form.</p>
+      <input
+        className="fill-input"
+        type="email"
+        autoComplete="email"
+        aria-label="Your email"
+        placeholder="you@example.com"
+        value={email}
+        onChange={(e) => setEmail(e.target.value)}
+      />
+      {error ? <p className="error" role="alert">{error}</p> : null}
+      <Button type="submit" loading={busy}>
+        Send me the link
+      </Button>
+    </form>
+  );
 }
