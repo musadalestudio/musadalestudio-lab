@@ -113,6 +113,8 @@ export class AlreadyAnswered extends Error {}
 export async function submitForm(slug: string, answers: Answers) {
   const { error } = await supabase.rpc('submit_form', { p_slug: slug, p_answers: answers });
   if (error?.code === '23505') throw new AlreadyAnswered(error.message);
+  if (error?.code === '54000') throw new Error('Lots of answers are coming in right now. Try again in a minute.');
+  if (error?.code === '22001') throw new Error('One of your answers is too long. Mind shortening it?');
   fail(error);
 }
 
@@ -147,6 +149,9 @@ export async function requestFormAccess(email: string): Promise<{ verified?: boo
     email: email.trim().toLowerCase(),
     options: { shouldCreateUser: true, data: { respondent: true }, emailRedirectTo: window.location.href },
   });
+  // An email that isn't on any invite list is turned away by the database. Say
+  // nothing different, so the page never shows who is or isn't invited.
+  if (error && /database error saving new user/i.test(error.message)) return {};
   fail(error);
   return {};
 }

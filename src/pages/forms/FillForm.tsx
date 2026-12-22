@@ -85,7 +85,8 @@ export function FillForm({ preview = false }: { preview?: boolean }) {
       if (err instanceof AlreadyAnswered) {
         setState('answered');
       } else {
-        setFail('Oops, that one slipped through our fingers. Your answers are still here, try again.');
+        const known = err instanceof Error && /right now|too long/.test(err.message) ? err.message : null;
+        setFail(known ?? 'Oops, that one slipped through our fingers. Your answers are still here, try again.');
       }
     }
     setSending(false);
@@ -208,10 +209,10 @@ function AnswerInput({ q, value, onChange }: { q: Question; value: Answer | unde
   const name = `a-${q.id}`;
   switch (q.type) {
     case 'short':
-      return <input className="fill-input" aria-label={q.title} placeholder="Your answer" value={text} onChange={(e) => onChange(e.target.value)} />;
+      return <input className="fill-input" aria-label={q.title} placeholder="Your answer" maxLength={500} value={text} onChange={(e) => onChange(e.target.value)} />;
     case 'paragraph':
       return (
-        <AutoTextarea className="fill-input" aria-label={q.title} placeholder="Your answer" value={text} onChange={(e) => onChange(e.target.value)} />
+        <AutoTextarea className="fill-input" aria-label={q.title} placeholder="Your answer" maxLength={5000} value={text} onChange={(e) => onChange(e.target.value)} />
       );
     case 'date':
       return <input className="fill-input date" type="date" aria-label={q.title} value={text} onChange={(e) => onChange(e.target.value)} />;
@@ -318,7 +319,7 @@ function EmailGate({ notAllowed, onVerified }: { notAllowed: boolean; onVerified
       <div className="fill-done">
         <h1>Check your inbox</h1>
         <p className="lead">
-          We sent a link to <strong>{sentTo}</strong>. Open it on this device and the form will open.
+          If <strong>{sentTo}</strong> is on the list for this form, we sent it a link. Open it on this device and the form will open.
         </p>
         <Button variant="text" onClick={() => setSentTo(null)}>
           Use a different email

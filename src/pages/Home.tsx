@@ -5,21 +5,24 @@ import { OfficeDoodle } from '../components/OfficeDoodle';
 import { PillTabs } from '../components/PillTabs';
 import { useAuth } from '../lib/auth';
 import { DOOR } from '../lib/door';
+import { People } from './People';
 import { Forms, Placeholder } from './Tabs';
 
-type LabTab = 'forms' | 'placeholder';
+type LabTab = 'forms' | 'placeholder' | 'people';
 
 const LAB_TABS: { value: LabTab; label: string }[] = [
   { value: 'forms', label: 'Forms' },
   { value: 'placeholder', label: 'Placeholder' },
 ];
+/** The owner account also gets People: who can make a lab account. */
+const OWNER_TABS: { value: LabTab; label: string }[] = [...LAB_TABS, { value: 'people', label: 'People' }];
 
 /**
  * The lab home. At the front door (logged out): the office doodle with log in / new account.
  * Logged in: the same hero, then the lab tabs under it (Forms open first).
  */
 export function Home() {
-  const { member: session, name, loading } = useAuth();
+  const { member: session, role, name, loading } = useAuth();
   const [tab, setTab] = useState<LabTab>('forms');
 
   return (
@@ -48,8 +51,10 @@ export function Home() {
 
       {session ? (
         <section className="lab">
-          <PillTabs label="Lab sections" tabs={LAB_TABS} value={tab} onChange={setTab} />
-          <div role="tabpanel">{tab === 'forms' ? <Forms /> : <Placeholder />}</div>
+          <PillTabs label="Lab sections" tabs={role === 'owner' ? OWNER_TABS : LAB_TABS} value={tab} onChange={setTab} />
+          <div role="tabpanel">
+            {tab === 'forms' ? <Forms /> : tab === 'people' && role === 'owner' ? <People /> : <Placeholder />}
+          </div>
         </section>
       ) : null}
     </>

@@ -33,6 +33,8 @@ Before calling something done: `npm run lint` and `npm run build`.
 Changes go in as migrations in `supabase/migrations/`, one file per change,
 and are applied to the lab project in the same order.
 
+- `lab_access`: who can be in the lab: one owner, plus emails the owner
+  invites. Only the owner can read or change it.
 - `profiles`: one row per lab account (name). Made by a trigger when someone
   signs up. Row Level Security: you can read and update only your own row.
 - `forms`: title, description, questions (a JSON list), draft or published.

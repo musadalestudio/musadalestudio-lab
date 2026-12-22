@@ -12,6 +12,8 @@ type AuthState = {
   session: Session | null;
   /** True only for lab accounts. People who confirmed an email to fill in a form are signed in but not members. */
   member: boolean;
+  /** 'owner' (the one studio account), 'member' (invited), or null. */
+  role: LabRole | null;
   name: string | null;
   loading: boolean;
   signUp: (name: string, email: string, password: string) => Promise<{ error?: string; needsConfirm?: boolean }>;
@@ -19,12 +21,14 @@ type AuthState = {
   logOut: () => Promise<void>;
 };
 
+export type LabRole = 'owner' | 'member';
+
 const AuthContext = createContext<AuthState | null>(null);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
   // The profile row (lab accounts only), keyed by whose it is.
-  const [profile, setProfile] = useState<{ id: string; name: string | null } | null>(null);
+  const [profile, setProfile] = useState<{ id: string; name: string | null; role: LabRole | null } | null>(null);
   const [checked, setChecked] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
 
@@ -49,19 +53,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => data.subscription.unsubscribe();
   }, []);
 
-  // Load the name from the profiles table whenever someone signs in.
+  // Whenever someone signs in: their lab role (from the invite list) and name.
   useEffect(() => {
     if (!session) return;
     const id = session.user.id;
-    supabase
-      .from('profiles')
-      .select('name')
-      .eq('id', session.user.id)
-      .maybeSingle()
-      .then(({ data }) => {
-        setProfile(data ? { id, name: data.name } : null);
-        setChecked(id);
-      });
+    Promise.all([
+      supabase.rpc('lab_role'),
+      supabase.from('profiles').select('name').eq('id', id).maybeSingle(),
+    ]).then(([r, p]) => {
+      const role = (r.data as LabRole | null) ?? null;
+      setProfile(role && p.data ? { id, name: p.data.name, role } : null);
+      setChecked(id);
+    });
   }, [session]);
 
   // Until the profile loads, use the name typed at sign-up.
@@ -71,11 +74,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     : null;
 
   const member = !!session && profile?.id === session.user.id;
+  const role = member ? (profile?.role ?? null) : null;
   const checking = !!session && checked !== session.user.id;
 
   const value: AuthState = {
     session,
     member,
+    role,
     name,
     loading: loading || checking,
     async signUp(n, email, password) {
@@ -109,6 +114,7 @@ export function useAuth() {
 /** Turn Supabase's error messages into something kinder. */
 function friendly(message: string) {
   const m = message.toLowerCase();
+  if (m.includes('database error saving new user')) return 'This lab is invite-only. Ask the studio to add your email first.';
   if (m.includes('invalid login')) return "That email and password don't match. Try again?";
   if (m.includes('email not confirmed')) return 'Almost there. Confirm your email from the link in your inbox first.';
   if (m.includes('already registered')) return 'There’s already an account with this email. Try logging in.';

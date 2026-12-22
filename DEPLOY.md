@@ -12,6 +12,19 @@ Who sees what:
 
 The door's path is set in `src/lib/door.ts`.
 
+## Who can get into the lab
+
+The lab is invite-only. One owner account can add and remove people in the
+**People** tab, and only emails on that list can make a lab account. The owner
+is set once, by hand, in Supabase → **SQL Editor** (kept out of this public repo):
+
+```sql
+insert into public.lab_access (email, role) values ('<owner email>', 'owner');
+```
+
+Also set **Authentication → Providers → Email → Minimum password length** to 8,
+to match the site.
+
 ## 1. Vercel
 
 The repo is public (Vercel's free plan can't deploy a private organization
