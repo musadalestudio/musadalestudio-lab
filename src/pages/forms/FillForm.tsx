@@ -42,8 +42,10 @@ export function FillForm({ preview = false }: { preview?: boolean }) {
     load
       .then((r) => {
         setForm(r.form ?? null);
-        // One response per person: this device already sent one.
-        setState(!preview && r.state === 'open' && answeredHere(slug) ? 'answered' : r.state);
+        // One response per person. Forms open to anyone: this device already sent one.
+        // (Invite-only forms are checked by email in the database.)
+        const sentHere = !preview && r.state === 'open' && r.form?.access !== 'restricted' && answeredHere(slug);
+        setState(sentHere ? 'answered' : r.state);
       })
       .catch(() => setState('closed'));
   }, [id, slug, preview, who, reload]);
@@ -77,11 +79,10 @@ export function FillForm({ preview = false }: { preview?: boolean }) {
       const clean: Answers = {};
       for (const q of form.questions) if (!isBlank(answers[q.id])) clean[q.id] = answers[q.id];
       await submitForm(form.slug, clean);
-      rememberAnswered(form.slug);
+      if (form.access !== 'restricted') rememberAnswered(form.slug);
       setSent(true);
     } catch (err) {
       if (err instanceof AlreadyAnswered) {
-        rememberAnswered(form.slug);
         setState('answered');
       } else {
         setFail('Oops, that one slipped through our fingers. Your answers are still here, try again.');
