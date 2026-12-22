@@ -5,8 +5,17 @@ import { AutoTextarea } from '../../components/AutoTextarea';
 import { Button } from '../../components/Button';
 import { Select } from '../../components/Select';
 import { useAuth } from '../../lib/auth';
-import { forgetFormAccess, getForm, openForm, requestFormAccess, submitForm } from '../../lib/forms';
-import { isBlank, isEmail, type Answer, type Answers, type OpenState, type PublicForm, type Question } from '../../lib/formTypes';
+import {
+  AlreadyAnswered,
+  answeredHere,
+  forgetFormAccess,
+  getForm,
+  openForm,
+  rememberAnswered,
+  requestFormAccess,
+  submitForm,
+} from '../../lib/forms';
+import { ANSWER_TAG, isBlank, isEmail, type Answer, type Answers, type OpenState, type PublicForm, type Question } from '../../lib/formTypes';
 
 /**
  * The page people fill in. It shows the form and nothing else: no lab header,
@@ -33,7 +42,8 @@ export function FillForm({ preview = false }: { preview?: boolean }) {
     load
       .then((r) => {
         setForm(r.form ?? null);
-        setState(r.state);
+        // One response per person: this device already sent one.
+        setState(!preview && r.state === 'open' && answeredHere(slug) ? 'answered' : r.state);
       })
       .catch(() => setState('closed'));
   }, [id, slug, preview, who, reload]);
@@ -67,9 +77,15 @@ export function FillForm({ preview = false }: { preview?: boolean }) {
       const clean: Answers = {};
       for (const q of form.questions) if (!isBlank(answers[q.id])) clean[q.id] = answers[q.id];
       await submitForm(form.slug, clean);
+      rememberAnswered(form.slug);
       setSent(true);
-    } catch {
-      setFail('Oops, that one slipped through our fingers. Your answers are still here, try again.');
+    } catch (err) {
+      if (err instanceof AlreadyAnswered) {
+        rememberAnswered(form.slug);
+        setState('answered');
+      } else {
+        setFail('Oops, that one slipped through our fingers. Your answers are still here, try again.');
+      }
     }
     setSending(false);
   }
@@ -90,6 +106,19 @@ export function FillForm({ preview = false }: { preview?: boolean }) {
       <div className="fill-page">
         {back}
         <EmailGate notAllowed={state === 'not_allowed'} onVerified={() => setReload((n) => n + 1)} />
+      </div>
+    );
+  }
+
+  if (state === 'answered') {
+    return (
+      <div className="fill-page">
+        {back}
+        <div className="fill-done">
+          {form?.title ? <p className="eyebrow">{form.title}</p> : null}
+          <h1>You’ve already answered this</h1>
+          <p className="lead">Thanks! Each person can send one response, and yours is in.</p>
+        </div>
       </div>
     );
   }
@@ -118,14 +147,16 @@ export function FillForm({ preview = false }: { preview?: boolean }) {
           <p className="eyebrow">{form.title || 'Untitled form'}</p>
           <h1>{preview ? 'That’s how sending looks' : 'Thank you!'}</h1>
           <p className="lead">{preview ? 'In preview, nothing was saved.' : 'Your response has been recorded.'}</p>
-          <Button
-            variant="text"
-            onClick={() => {
-              setAnswers({});
-              setSent(false);
-            }}>
-            Submit another response
-          </Button>
+          {preview ? (
+            <Button
+              variant="text"
+              onClick={() => {
+                setAnswers({});
+                setSent(false);
+              }}>
+              Try it again
+            </Button>
+          ) : null}
         </div>
       </div>
     );
@@ -143,7 +174,10 @@ export function FillForm({ preview = false }: { preview?: boolean }) {
         </header>
         {form.questions.map((q, i) => (
           <section key={q.id} id={`q-${q.id}`} className={`fill-q-card${errors[q.id] ? ' has-error' : ''}${isBlank(answers[q.id]) ? '' : ' answered'}`}>
-            <p className="fill-num">Question {i + 1} of {form.questions.length}</p>
+            <div className="fill-q-top">
+              <p className="fill-num">Question {i + 1} of {form.questions.length}</p>
+              <span className="q-tag">{ANSWER_TAG[q.type]}</span>
+            </div>
             <p className="fill-q">
               {q.title || 'Untitled question'}
               {q.required ? <span className="req" aria-label="required"> *</span> : null}

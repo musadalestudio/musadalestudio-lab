@@ -107,9 +107,33 @@ export async function openForm(slug: string): Promise<{ state: OpenState; form?:
   return res;
 }
 
+/** Thrown when this person has already answered the form. */
+export class AlreadyAnswered extends Error {}
+
 export async function submitForm(slug: string, answers: Answers) {
   const { error } = await supabase.rpc('submit_form', { p_slug: slug, p_answers: answers });
+  if (error?.code === '23505') throw new AlreadyAnswered(error.message);
   fail(error);
+}
+
+/**
+ * Forms open to anyone have no sign-in, so this device remembers that it
+ * already answered. (Invite-only forms are checked by email in the database.)
+ */
+const answeredKey = (slug: string) => `answered:${slug}`;
+export function answeredHere(slug: string) {
+  try {
+    return window.localStorage.getItem(answeredKey(slug)) === '1';
+  } catch {
+    return false;
+  }
+}
+export function rememberAnswered(slug: string) {
+  try {
+    window.localStorage.setItem(answeredKey(slug), '1');
+  } catch {
+    // Private browsing can block this; the database check still covers invite-only forms.
+  }
 }
 
 /**

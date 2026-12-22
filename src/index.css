@@ -420,9 +420,13 @@ h2 { font-weight: 700; font-size: 20px; letter-spacing: -0.01em; margin: 0; }
 .fill-done.gate .btn { align-self: flex-start; }
 
 /* responses */
+.response { gap: 0; }
 .response-head { display: flex; align-items: center; gap: 12px; }
-.response-head .icon-btn { margin-left: auto; }
-.response dl { margin: 0; display: flex; flex-direction: column; gap: 14px; }
+.response-toggle { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 0; border: 0; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+.response-toggle:focus-visible { outline: 2px dashed var(--focus); outline-offset: 4px; border-radius: 6px; }
+.response-toggle .chev { display: grid; place-items: center; transition: transform 150ms; color: var(--ink-soft); }
+.response.open .response-toggle .chev { transform: rotate(180deg); }
+.response dl { margin: 16px 0 0; padding-top: 16px; border-top: var(--stroke-thin) solid var(--line); display: flex; flex-direction: column; gap: 14px; }
 .qa dt { font-size: 12px; font-weight: 500; color: var(--ink-soft); }
 .qa dd { margin: 3px 0 0; font-size: 14px; white-space: pre-wrap; }
 .response:hover { cursor: default; }
@@ -447,6 +451,8 @@ h2 { font-weight: 700; font-size: 20px; letter-spacing: -0.01em; margin: 0; }
 .fill-q-card:focus-within { border-color: var(--ink); box-shadow: var(--shadow-x) var(--shadow-y) 0 var(--ink); }
 .fill-q-card.has-error { border-color: var(--error); box-shadow: var(--shadow-x) var(--shadow-y) 0 var(--error); }
 .fill-num { font-size: 12px; font-weight: 500; color: var(--ink-faint); }
+.fill-q-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.q-tag { flex: none; padding: 2px 10px; font-size: 11px; font-weight: 500; color: var(--ink-soft); border: var(--stroke-thin) solid var(--line); border-radius: 999px; white-space: nowrap; }
 .fill-q { font-size: 16px; font-weight: 600; line-height: 1.4; }
 .fill-q-card .hint { margin-top: -4px; }
 .fill-q-card > :is(input, textarea, .choices, .scale, .select) { margin-top: 6px; }

@@ -42,7 +42,18 @@ export type FormResponse = { id: string; answers: Answers; created_at: string; r
 /** What someone opening a shared link gets back: only the form, nothing else. */
 export type PublicForm = Pick<LabForm, 'slug' | 'title' | 'description' | 'questions'>;
 /** open = show the form; sign_in = only added emails, confirm yours first; not_allowed = your email isn't on the list; closed = not published or no such form. */
-export type OpenState = 'open' | 'sign_in' | 'not_allowed' | 'closed';
+export type OpenState = 'open' | 'sign_in' | 'not_allowed' | 'closed' | 'answered';
+
+/** The small tag on each question of a form people fill in: what kind of answer it takes. */
+export const ANSWER_TAG: Record<QuestionType, string> = {
+  short: 'Short answer',
+  paragraph: 'Long answer',
+  choice: 'Pick one',
+  checkbox: 'Pick any',
+  dropdown: 'Pick one from the list',
+  scale: 'Pick a number',
+  date: 'Date',
+};
 
 const EMAIL = /^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]+$/;
 export const isEmail = (s: string) => EMAIL.test(s.trim());

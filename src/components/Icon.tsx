@@ -6,6 +6,7 @@ const PATHS = {
   trash: 'M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3',
   close: 'M6 6l12 12M18 6L6 18',
   back: 'M15 5l-7 7 7 7',
+  chevron: 'M6 9l6 6 6-6',
   link: 'M10 14l4-4M8.5 15.5l-2 2a3 3 0 0 1-4-4l3-3a3 3 0 0 1 4 0M15.5 8.5l2-2a3 3 0 0 1 4 4l-3 3a3 3 0 0 1-4 0',
 };
 
