@@ -1,11 +1,13 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 
 import { AutoTextarea } from '../../components/AutoTextarea';
 import { Button } from '../../components/Button';
 import { ConfirmDialog } from '../../components/ConfirmDialog';
 import { Icon } from '../../components/Icon';
+import { ColorPicker } from '../../components/ColorPicker';
 import { PillTabs } from '../../components/PillTabs';
+import { useSwipeTabs } from '../../lib/useSwipeTabs';
 import { deleteForm, getForm, saveForm, setStatus } from '../../lib/forms';
 import { newId, newQuestion, type LabForm, type Question } from '../../lib/formTypes';
 import { FormResponses } from './FormResponses';
@@ -32,6 +34,7 @@ export function FormEditor() {
     const v = params.get('view');
     return v === 'responses' || v === 'share' ? v : 'questions';
   });
+  const swipe = useSwipeTabs(VIEWS.map((v) => v.value), view, setView);
   const [save, setSave] = useState<SaveState>('saved');
   const [note, setNote] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -135,7 +138,7 @@ export function FormEditor() {
   }
 
   return (
-    <section className="editor">
+    <section className="editor" style={form.color ? ({ '--form-color': form.color } as CSSProperties) : undefined} {...swipe}>
       <div className="editor-bar">
         <div className="editor-name">
           <strong>{form.title.trim() || 'Untitled form'}</strong>
@@ -182,6 +185,7 @@ export function FormEditor() {
               value={form.description}
               onChange={(e) => update({ ...form, description: e.target.value })}
             />
+            {activeId === 'head' ? <ColorPicker value={form.color} onChange={(color) => update({ ...form, color })} /> : null}
           </section>
 
           {qs.map((q, i) => (
@@ -229,6 +233,7 @@ export function FormEditor() {
         <SharePanel
           form={form}
           onChange={(patch) => update({ ...form, ...patch })}
+          saveNow={flush}
           beforeOpen={() => void flush()}
         />
       )}

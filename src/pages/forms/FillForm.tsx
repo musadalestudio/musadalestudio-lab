@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent, type CSSProperties } from 'react';
 import { Link, useParams } from 'react-router-dom';
 
 import { AutoTextarea } from '../../components/AutoTextarea';
@@ -101,11 +101,14 @@ export function FillForm({ preview = false }: { preview?: boolean }) {
     </div>
   ) : null;
 
+  // The form's own outline color, if it has one.
+  const tint = form?.color ? ({ '--form-color': form.color } as CSSProperties) : undefined;
+
   if (state === 'loading') return <div className="fill-page loading"><span className="spinner" /></div>;
 
   if (state === 'sign_in' || state === 'not_allowed') {
     return (
-      <div className="fill-page">
+      <div className="fill-page" style={tint}>
         {back}
         <EmailGate notAllowed={state === 'not_allowed'} onVerified={() => setReload((n) => n + 1)} />
       </div>
@@ -114,7 +117,7 @@ export function FillForm({ preview = false }: { preview?: boolean }) {
 
   if (state === 'answered') {
     return (
-      <div className="fill-page">
+      <div className="fill-page" style={tint}>
         {back}
         <div className="fill-done">
           {form?.title ? <p className="eyebrow">{form.title}</p> : null}
@@ -127,7 +130,7 @@ export function FillForm({ preview = false }: { preview?: boolean }) {
 
   if (state === 'closed' || !form) {
     return (
-      <div className="fill-page">
+      <div className="fill-page" style={tint}>
         {back}
         <div className="fill-done">
           <h1>This form isn’t open</h1>
@@ -139,7 +142,7 @@ export function FillForm({ preview = false }: { preview?: boolean }) {
 
   if (sent) {
     return (
-      <div className="fill-page">
+      <div className="fill-page" style={tint}>
         {back}
         <div className="fill-done">
           <svg className="done-mark" viewBox="0 0 64 64" aria-hidden="true">
@@ -166,7 +169,7 @@ export function FillForm({ preview = false }: { preview?: boolean }) {
 
   const anyRequired = form.questions.some((q) => q.required);
   return (
-    <div className="fill-page">
+    <div className="fill-page" style={tint}>
       {back}
       <form className="fill-form" onSubmit={submit} noValidate>
         <header className="fill-head">

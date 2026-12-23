@@ -29,6 +29,10 @@ export type LabForm = {
   status: FormStatus;
   access: FormAccess;
   allowed_emails: string[];
+  /** Emails that have been sent the invite link. */
+  invites_sent: string[];
+  /** The form's outline color (hex), or null for the default dark grey. */
+  color: string | null;
   updated_at?: string;
   response_count?: number;
 };
@@ -40,7 +44,7 @@ export type Answers = Record<string, Answer>;
 export type FormResponse = { id: string; answers: Answers; created_at: string; respondent_email?: string | null };
 
 /** What someone opening a shared link gets back: only the form, nothing else. */
-export type PublicForm = Pick<LabForm, 'slug' | 'title' | 'description' | 'questions'> & { access?: FormAccess };
+export type PublicForm = Pick<LabForm, 'slug' | 'title' | 'description' | 'questions'> & { access?: FormAccess; color?: string | null };
 /** open = show the form; sign_in = only added emails, confirm yours first; not_allowed = your email isn't on the list; closed = not published or no such form. */
 export type OpenState = 'open' | 'sign_in' | 'not_allowed' | 'closed' | 'answered';
 

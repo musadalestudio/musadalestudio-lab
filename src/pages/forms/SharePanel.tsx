@@ -2,12 +2,14 @@ import { useState, type ClipboardEvent, type KeyboardEvent } from 'react';
 
 import { Button } from '../../components/Button';
 import { Icon } from '../../components/Icon';
-import { publicLink } from '../../lib/forms';
+import { publicLink, sendInvites } from '../../lib/forms';
 import { isEmail, type FormAccess, type LabForm } from '../../lib/formTypes';
 
 type Props = {
   form: LabForm;
-  onChange: (patch: Partial<Pick<LabForm, 'access' | 'allowed_emails'>>) => void;
+  onChange: (patch: Partial<Pick<LabForm, 'access' | 'allowed_emails' | 'invites_sent'>>) => void;
+  /** Save any unsaved edits now (before emailing invites). */
+  saveNow: () => Promise<void>;
   beforeOpen: () => void;
 };
 
@@ -17,10 +19,35 @@ const ACCESS: { value: FormAccess; title: string; hint: string }[] = [
 ];
 
 /** The Share tab: the form's link, and who can fill it in. */
-export function SharePanel({ form, onChange, beforeOpen }: Props) {
+export function SharePanel({ form, onChange, saveNow, beforeOpen }: Props) {
   const [copied, setCopied] = useState(false);
   const [draft, setDraft] = useState('');
   const [bad, setBad] = useState<string | null>(null);
+  const [sending, setSending] = useState(false);
+  const [sendNote, setSendNote] = useState<{ ok: boolean; text: string } | null>(null);
+  const notSent = form.allowed_emails.filter((e) => !form.invites_sent.includes(e));
+
+  /** Email the form's link to everyone on the list who hasn't had it yet. */
+  async function emailInvites() {
+    setSending(true);
+    setSendNote(null);
+    try {
+      await saveNow();
+      const res = await sendInvites(form);
+      onChange({ invites_sent: res.invites_sent });
+      if (res.failed.length) {
+        setSendNote({
+          ok: false,
+          text: `Couldn’t email ${res.failed.join(', ')}. The email sender may not be set up yet, or it hit its hourly limit.`,
+        });
+      } else {
+        setSendNote({ ok: true, text: `Emailed ${res.sent.length} ${res.sent.length === 1 ? 'person' : 'people'}.` });
+      }
+    } catch {
+      setSendNote({ ok: false, text: 'Couldn’t send the invites just now. Try again?' });
+    }
+    setSending(false);
+  }
   const published = form.status === 'published';
   const link = publicLink(form.slug);
   const pretty = link.replace(/^https?:\/\//, '');
@@ -115,7 +142,8 @@ export function SharePanel({ form, onChange, beforeOpen }: Props) {
             </label>
             <div className="emails-box">
               {form.allowed_emails.map((e) => (
-                <span key={e} className="email-chip">
+                <span key={e} className={`email-chip${form.invites_sent.includes(e) ? ' sent' : ''}`} title={form.invites_sent.includes(e) ? 'Invite emailed' : 'Not emailed yet'}>
+                  {form.invites_sent.includes(e) ? <span className="sent-mark" aria-label="Invite emailed">✓</span> : null}
                   {e}
                   <button
                     type="button"
@@ -140,6 +168,21 @@ export function SharePanel({ form, onChange, beforeOpen }: Props) {
             {published && form.allowed_emails.length === 0 ? (
               <p className="error">Nobody can fill it in until you add at least one email.</p>
             ) : null}
+            {form.allowed_emails.length ? (
+              <div className="invite-row">
+                {published ? (
+                  <Button variant="outline" className="btn-sm" onClick={emailInvites} loading={sending} disabled={!notSent.length}>
+                    {notSent.length ? `Email the invite (${notSent.length})` : 'Everyone’s been emailed'}
+                  </Button>
+                ) : null}
+                <p className="hint">
+                  {published
+                    ? 'Sends each new person a link that opens the form. People already emailed (✓) aren’t emailed again.'
+                    : 'Publish the form, then email the invite from here.'}
+                </p>
+              </div>
+            ) : null}
+            {sendNote ? <p className={sendNote.ok ? 'hint' : 'error'} role="status">{sendNote.text}</p> : null}
           </div>
         ) : null}
       </section>

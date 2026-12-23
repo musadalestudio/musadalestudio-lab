@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom';
 import { OfficeDoodle } from '../components/OfficeDoodle';
 import { PillTabs } from '../components/PillTabs';
 import { useAuth } from '../lib/auth';
+import { useSwipeTabs } from '../lib/useSwipeTabs';
 import { DOOR } from '../lib/door';
 import { People } from './People';
 import { Forms, Placeholder } from './Tabs';
@@ -24,6 +25,8 @@ const OWNER_TABS: { value: LabTab; label: string }[] = [...LAB_TABS, { value: 'p
 export function Home() {
   const { member: session, role, name, loading } = useAuth();
   const [tab, setTab] = useState<LabTab>('forms');
+  const tabs = role === 'owner' ? OWNER_TABS : LAB_TABS;
+  const swipe = useSwipeTabs(tabs.map((t) => t.value), tab, setTab);
 
   return (
     <>
@@ -50,8 +53,8 @@ export function Home() {
       </section>
 
       {session ? (
-        <section className="lab">
-          <PillTabs label="Lab sections" tabs={role === 'owner' ? OWNER_TABS : LAB_TABS} value={tab} onChange={setTab} />
+        <section className="lab" {...swipe}>
+          <PillTabs label="Lab sections" tabs={tabs} value={tab} onChange={setTab} />
           <div role="tabpanel">
             {tab === 'forms' ? <Forms /> : tab === 'people' && role === 'owner' ? <People /> : <Placeholder />}
           </div>

@@ -19,7 +19,7 @@ import {
   type PublicForm,
 } from './formTypes';
 
-const FIELDS = 'id, slug, title, description, questions, status, access, allowed_emails, updated_at';
+const FIELDS = 'id, slug, title, description, questions, status, access, allowed_emails, invites_sent, color, updated_at';
 
 function toForm(row: Record<string, unknown>): LabForm {
   return {
@@ -31,6 +31,8 @@ function toForm(row: Record<string, unknown>): LabForm {
     status: row.status as FormStatus,
     access: ((row.access as FormAccess) ?? 'anyone'),
     allowed_emails: (row.allowed_emails as string[]) ?? [],
+    invites_sent: (row.invites_sent as string[]) ?? [],
+    color: (row.color as string | null) ?? null,
     updated_at: row.updated_at as string | undefined,
   };
 }
@@ -70,7 +72,7 @@ export async function getForm(id: string): Promise<LabForm | null> {
 }
 
 export async function saveForm(
-  form: Pick<LabForm, 'id' | 'title' | 'description' | 'questions' | 'access' | 'allowed_emails'>,
+  form: Pick<LabForm, 'id' | 'title' | 'description' | 'questions' | 'access' | 'allowed_emails' | 'color'>,
 ) {
   const { error } = await supabase
     .from('forms')
@@ -80,6 +82,7 @@ export async function saveForm(
       questions: form.questions,
       access: form.access,
       allowed_emails: form.allowed_emails.map((e) => e.trim().toLowerCase()),
+      color: form.color,
     })
     .eq('id', form.id);
   fail(error);
@@ -182,4 +185,29 @@ export async function deleteResponse(id: string) {
  */
 export function publicLink(slug: string) {
   return `${window.location.origin}/f/${slug}`;
+}
+
+/**
+ * Email the form's link to people on an invite-only list who haven't had it
+ * yet. Each gets a one-tap link that confirms their email and opens the form.
+ * Returns who got it and who couldn't be emailed.
+ */
+export async function sendInvites(form: Pick<LabForm, 'id' | 'slug' | 'allowed_emails' | 'invites_sent'>) {
+  const todo = form.allowed_emails.filter((e) => !form.invites_sent.includes(e));
+  const sent: string[] = [];
+  const failed: string[] = [];
+  for (const email of todo) {
+    const { error } = await supabase.auth.signInWithOtp({
+      email,
+      options: { shouldCreateUser: true, data: { respondent: true }, emailRedirectTo: publicLink(form.slug) },
+    });
+    if (error) failed.push(email);
+    else sent.push(email);
+  }
+  const invites_sent = [...form.invites_sent.filter((e) => form.allowed_emails.includes(e)), ...sent];
+  if (sent.length) {
+    const { error } = await supabase.from('forms').update({ invites_sent }).eq('id', form.id);
+    fail(error);
+  }
+  return { sent, failed, invites_sent };
 }
